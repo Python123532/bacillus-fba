@@ -1,5 +1,5 @@
 # 03_sanity_checks.py
-# sanity checks for iYO844 (B. subtilis) before using it for anything
+# sanity checks for iYO844 (B. subtilis) before I use it for anything
 # check 1 = zero input, check 2 = glucose 5-8, check 3 = protons
 
 import warnings
@@ -26,7 +26,7 @@ tol = 1e-6
 with model:
     for rxn in model.boundary:
         rxn.lower_bound = 0
-    # 1a: the test as written in the handoff, ATPM left at 9
+    # 1a: the plain version of the test, ATPM left at 9
     sol = model.optimize()
     status1a = sol.status
     if status1a == "optimal":
@@ -43,14 +43,15 @@ with model:
     else:
         growth1b = None
 
-# DELIBERATE CHOICE: 1a counts "infeasible" as PASS, even though the handoff's
-# pass condition is "growth exactly 0". why:
-#   - infeasible means no flux of any kind is possible with zero input, because
-#     ATPM forces 9 ATP/gDW/h that nothing can supply. growth > 0 is impossible too.
-#   - the failure this check is looking for is free biomass from nothing. that
-#     would show up as optimal with growth > 0, which still FAILs here.
-#   - the literal "growth = 0" condition is tested separately in 1b (ATPM = 0),
-#     and that one has to be optimal with growth = 0 to pass. no weakening.
+# note on 1a: I'm counting "infeasible" as a PASS even though the original
+# pass condition was "growth exactly 0". my reasons:
+#   - infeasible just means nothing can run with zero input, because ATPM forces
+#     9 ATP/gDW/h and there's nothing to make it from. so growth > 0 can't
+#     happen either.
+#   - what I'm really trying to catch is biomass showing up from nothing, and
+#     that would be optimal with growth > 0, which still FAILs here.
+#   - the real "growth = 0" test is 1b (ATPM = 0). it has to be optimal with
+#     growth = 0 to pass, so that one didn't get any easier.
 if status1a == "infeasible" or (status1a == "optimal" and abs(growth1a) < tol):
     result1a = "PASS"
 else:
@@ -61,7 +62,7 @@ else:
     result1b = "FAIL"
 
 print("[1a] Zero input, ATPM=9:", result1a, " status =", status1a)
-print("      finding: with no inputs the model can't make the 9 ATP for maintenance, so no flux is possible")
+print("      with no inputs the model can't make the 9 ATP for maintenance, so nothing can run")
 if growth1b is None:
     print("[1b] Zero input, ATPM=0:", result1b, " status =", status1b, "(no growth value)")
 else:
@@ -140,9 +141,9 @@ with model:
     model.objective = "ATPM"
     atp_h_only = model.slim_optimize()
 
-# test b: glucose 6, no oxygen, default medium. how many protons can it pull in?
-# (negative flux = import). only glucose and O2 are changed here, the rest of the
-# default medium stays open, so print what's open
+# test b: glucose 6, no oxygen, rest of the default medium left alone. how many
+# protons can it pull in? (negative flux = import). only glucose and O2 change
+# here, so I print what else is still open
 with model:
     model.reactions.get_by_id("EX_glc__D_e").lower_bound = -6
     model.reactions.get_by_id("EX_o2_e").lower_bound = 0
@@ -154,8 +155,8 @@ with model:
     model.objective_direction = "min"
     min_h_flux = model.slim_optimize()
 
-# test c: same but EVERYTHING closed except glucose and protons, so no other
-# exchange can be the route protons come in through
+# test c: same thing but everything closed except glucose and protons, so
+# protons can't come in through some other exchange
 with model:
     for rxn in model.boundary:
         rxn.lower_bound = 0
@@ -182,10 +183,10 @@ print("      min EX_h_e, glc + H+ only    = %.3f      (must be >= 0)" % min_h_fl
 print("      open uptakes in the glc 6 test:", ", ".join(open_uptakes))
 print("      note: EX_h_e bounds in file are", h_bounds, "(open), but no pathway can use imported protons")
 
-# o2 sweep with protons open and closed. this is its own check (3d): if open
-# protons gave free proton-motive force, the open column would stay high as O2
-# drops. PASS only if both columns match at every O2 level and growth hits 0 at
-# O2 = 0 (glucose alone, no O2, can't support growth in this model).
+# 3d: O2 sweep with protons open vs closed. if open protons gave free proton
+# motive force, the open column would stay high as O2 drops. passes only if
+# both columns match at every O2 level and growth is 0 at O2 = 0 (with glucose
+# only and no O2 this model can't grow).
 print("      O2 sweep at glucose 6 (growth /h), protons open | closed:")
 o2_levels = [20, 10, 5, 2, 1, 0]
 max_diff = 0.0

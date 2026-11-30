@@ -1,6 +1,7 @@
-# 02_validation_fit.py -- Rebecchi 2018 (Biotechnol Biofuels 11:145) Table 1, standard-medium runs
-# Tuple: (test ID, qO2 onset, qO2 end, BD g/L, acetoin g/L)
-# Expected: x0 = 7.76, 95% CI [6.16, 9.37], k = 0.43, pseudo-R^2 = 0.618, inside window: YES
+# 02_validation_fit.py
+# fits a logistic curve to the standard-medium runs in Table 1 of Rebecchi 2018 (Biotechnol Biofuels 11:145)
+# each row is (test ID, qO2 at start, qO2 at end, BD g/L, acetoin g/L)
+# should get: x0 = 7.76, 95% CI [6.16, 9.37], k = 0.43, pseudo-R^2 = 0.618, inside window: YES
 import numpy as np
 from scipy.optimize import curve_fit
 
@@ -11,8 +12,8 @@ D = [("SM-5",0.4,0.2,19.7,0.2), ("SM-V3",0.5,0.2,17.5,0.0), ("SM-6",0.6,0.3,18.0
      ("SM-V7",6.1,4.5,3.2,9.9), ("SM-V5",7.9,2.7,19.0,2.7), ("SM-10",8.4,5.2,2.0,11.0),
      ("SM-V6",9.8,4.1,7.3,10.5)]
 
-x = np.array([d[1] for d in D])                      # qO2 at onset
-y = np.array([d[4]/(d[3]+d[4]) for d in D])          # acetoin fraction
+x = np.array([d[1] for d in D])                      # qO2 at the start
+y = np.array([d[4]/(d[3]+d[4]) for d in D])          # fraction of product that is acetoin
 
 lg = lambda x, x0, k: 1/(1+np.exp(-k*(x-x0)))
 p, cov = curve_fit(lg, x, y, p0=[6, 1.5], maxfev=20000)
