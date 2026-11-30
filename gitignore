@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Scratch
+*.log
+*.tmp
+tmp/
+scratch/
+
+# Deliberately NOT ignored, these are results and must stay tracked:
+#   *_output.txt   fine.json   coupling.json   fig*.png   models2/iYO844.json
