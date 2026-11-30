@@ -4,71 +4,71 @@
 
 ## Imports
 
-Imports cobra, numpy, json, and warnings. numpy is saved as np so it's easier to call. The model isn't imported here. It's loaded in its own block below.
+Imports cobra, numpy, json, and warnings. numpy is saved as np so it's easier to call. The model isn't imported here. It gets loaded in its own block below.
 
 ## Warning filter
 
-Tells Python to ignore all warnings. cobra emits a lot of solver and SBML noise on every call, which would bury the printed results.
+Tells Python to ignore all warnings. cobra spits out a lot of solver and SBML noise on every call and it would bury the printed results.
 
 ## Constants (BD, AC)
 
-BD and AC are strings holding the exchange reaction IDs EX_btd_RR_e (butanediol) and EX_actn__R_e (acetoin). They aren't loaded from the model and they aren't paths. Cobra uses these IDs to look up the reactions.
+BD and AC are strings with the exchange reaction IDs EX_btd_RR_e (butanediol) and EX_actn__R_e (acetoin). They aren't loaded from the model and they aren't paths. Cobra uses the IDs to look up the reactions.
 
 ## Load model
 
-Loads the BiGG copy of the B. subtilis model, iYO844, from models2/, a folder with relevant bacterial models. The BioModels copy is wrong for this project because its exchange bounds are left open.
+Loads the BiGG copy of the B. subtilis model, iYO844, from models2/, which is a folder of bacterial models I'm using. I don't use the BioModels copy because its exchange bounds are left open.
 
 ## Biomass reaction (bio)
 
-Finds every reaction with a nonzero objective coefficient and takes the first one. The model should have exactly one such reaction, the biomass reaction, so [0] is safe only because the list has one item. If the list ever held more than one, [0] would silently pick one of them.
+Finds every reaction with a nonzero objective coefficient and takes the first one. The model should only have one, the biomass reaction, so [0] is safe because the list has one item. If it ever had more than one, [0] would pick one without telling me.
 
 ## Starting medium (base)
 
-Makes a copy of the model's medium so the original isn't changed. Every run starts from this copy.
+Makes a copy of the model's medium so the original doesn't get changed. Every run starts from this copy.
 
 ## Grids and results dict (glcs, o2s, res)
 
-glcs and o2s are numpy arrays built with np.arange, not Python ranges. The difference matters because np.arange accepts a float step (0.25 for oxygen) and range will not. res stores them as plain lists via .tolist(), and creates empty lists for butanediol, acetoin, and mu (the maximum growth rate).
+glcs and o2s are numpy arrays made with np.arange, not Python ranges. np.arange takes a float step (0.25 for oxygen) and range doesn't. res holds them as plain lists using .tolist(), and has empty lists for butanediol, acetoin, and mu (the maximum growth rate).
 
 ## Outer loop (glucose)
 
-Loops through every glucose value. Three arrays are created here. rb holds butanediol production at each oxygen level. ra holds acetoin production at each oxygen level. rm holds the growth rates, one per oxygen level, for the current glucose value.
+Loops through every glucose value. Three arrays get made here. rb holds butanediol production at each oxygen level, ra holds acetoin production at each oxygen level, and rm holds the growth rates, one per oxygen level, for the current glucose value.
 
 ## Inner loop (oxygen): set medium and solve growth
 
-Makes md, a copy of base, for use inside this loop. base stays unchanged for the outer loop. md is built by writing the current glucose and oxygen values into the copy, saved as floats. The medium is then set on m from md. That change only exists in memory while the script runs.
+Makes md, a copy of base, for use inside this loop. base stays unchanged for the outer loop. md gets the current glucose and oxygen values written into it as floats. The medium is then set on m from md. That change only exists in memory while the script runs.
 
 The lower bound of the biomass reaction is saved as lo. The objective is set to bio, so the solver maximizes growth and finds the highest growth rate the model allows under the current medium. The result is saved to s.
 
-On every pass, mu is appended to rm and vals is reset to []. vals holds the two product results for the current oxygen level. The status only changes the value of mu: it's the solver's objective value if the status is optimal, and 0.0 otherwise.
+Every pass, mu gets appended to rm and vals is reset to []. vals holds the two product results for the current oxygen level. The status only changes the value of mu: it's the solver's objective value if the status is optimal, and 0.0 if not.
 
 ## Inner loop: solve products with growth floor
 
-Another loop over the two targets, BD and AC. It sets the lower bound of the biomass reaction to half of the maximum growth found above. That floor keeps growth at 50% of its maximum, so the bacteria can't optimize solely for product. The 50% level is an assumption the project made, not a measured value. t is then saved from solving for each target with that growth floor.
+Another loop over the two targets, BD and AC. It sets the lower bound of the biomass reaction to half of the maximum growth found above. That floor keeps growth at 50% of its max, so the bacteria can't put everything into product. The 50% is an assumption I made, not something I measured. t is then saved from solving for each target with that growth floor.
 
 ## Store results and reset objective
 
-Inside the product loop, vals.append adds each product value if the solver found an optimal answer. If not, it adds np.nan. After the product loop, the lower bound is set back to lo, its original value.
+Inside the product loop, vals.append adds each product value if the solver found an optimal answer, and np.nan if it didn't. After the product loop the lower bound goes back to lo, its original value.
 
-After the oxygen loop finishes for a glucose level, rb and ra are added to res. This happens once per glucose level, not once per oxygen level. mu is already in rm from the inner loop.
+After the oxygen loop finishes for a glucose level, rb and ra get added to res. That's once per glucose level, not once per oxygen level. mu is already in rm from the inner loop.
 
 ## Save to JSON
 
-Saves the results as a JSON file. JSON can't read numpy arrays natively, so they are converted first.
+Saves the results as a JSON file. JSON can't handle numpy arrays, so they get converted first.
 
 ## Edge rule
 
-Any optimal peak at or above 15 mmol/gDW/h of O2 is dropped. 15 is not a chosen number. It is 0.75 x 20, the top 25% of the oxygen grid, so the rule scales with the grid rather than with any biology. The reason is that a peak sitting near the edge is probably not a real peak, just the largest value the grid happened to contain.
+Any optimal peak at or above 15 mmol/gDW/h of O2 gets dropped. The 15 isn't a number I picked. It's 0.75 x 20, the top 25% of the oxygen grid, so the rule scales with the grid and has nothing to do with biology. A peak that close to the edge is probably not a real peak, just the biggest value the grid happened to have.
 
-This is a separate matter from the range of the validation data, which only reaches about 10 mmol/gCDW/h in Rebecchi. The edge rule censors model output. The Rebecchi range limits what that output can be compared against.
+This is separate from the range of the validation data, which only goes up to about 10 mmol/gCDW/h in Rebecchi. The edge rule throws out model output. The Rebecchi range only limits what I can compare that output against.
 
 ## Ratios and printed output
 
 An edge filter decides which glucose levels count toward the results.
 
-For each glucose level, the script takes the butanediol and acetoin lists and finds the oxygen level where each one is highest. np.nanargmax returns the position of the largest value and skips nan entries. rb and ra are converted to numpy arrays, so .mean() and .std() work properly. The ratios come from dividing g by ob and g by oa.
+For each glucose level, the script takes the butanediol and acetoin lists and finds the oxygen level where each one is highest. np.nanargmax gives the position of the largest value and skips nan entries. rb and ra are converted to numpy arrays so .mean() and .std() work. The ratios come from dividing g by ob and g by oa.
 
-The script prints three lines at the end. The first is the butanediol mean, with its standard deviation and count. The second is the acetoin mean, with its standard deviation and count. The third is the separation, which is a ratio rather than a mean, standard deviation, or count. They are printed, not saved.
+The script prints three lines at the end. The first is the butanediol mean, with its standard deviation and count. The second is the acetoin mean, with its standard deviation and count. The third is the separation, which is a ratio, not a mean, standard deviation or count. They're printed, not saved.
 
 # 02_validation_fit.py: code notes
 
@@ -96,11 +96,119 @@ Block 6
 
 p gets split into midpoint(x0) and steepness(k), cov gives the 95% margin on x0, and R^2 scores the fit, from 0 to 1. The value I got is .618.
 
-Be careful with the wording here. For a nonlinear least-squares fit this is a pseudo-R^2. It uses the same 1 - SS_res/SS_tot formula, but the clean "proportion of variance explained" interpretation belongs to ordinary linear regression and does not strictly carry over. Say "pseudo-R^2 of 0.62" and, if pressed, that it is the same formula applied to a nonlinear fit.
+Careful with the wording here. For a nonlinear least-squares fit this is a pseudo-R^2. It's the same 1 - SS_res/SS_tot formula, but the clean "proportion of variance explained" reading belongs to ordinary linear regression and doesn't strictly carry over. I say "pseudo-R^2 of 0.62" and, if pressed, that it's the same formula applied to a nonlinear fit.
 
 Block 7
 
 Prints the results in a readable format that's clean, clear, and concise using print with f strings
+
+# 03_sanity_checks.py: code notes
+
+Three checks on iYO844 before I use it for anything: zero input, glucose 5 to 8, and protons. Check 3 has a second part, 3d, an oxygen sweep. Each check prints PASS or FAIL with the numbers next to it.
+
+Block 1
+
+The header comment. It says what the script is for and lists the three checks.
+
+Block 2
+
+Imports warnings and cobra, then turns warnings off for the same reason as in 01. cobra prints a lot of solver noise that buries the results.
+
+Block 3
+
+Loads the BiGG copy of the model from models2/. The BioModels copy isn't used because its exchange bounds are left open.
+
+Block 4
+
+Finds the biomass reaction by looping over every reaction and keeping the ID of any with a nonzero objective coefficient. There's no break, so it ends up with the last one it finds. That's fine because the model only has one, same assumption 01 makes with [0]. It prints the model ID, the biomass ID and the number of exchanges.
+
+Block 5
+
+tol = 1e-6. Every "is this zero" or "are these equal" comparison in the script uses it as the cutoff, since it's about the solver's own tolerance.
+
+Check 1: zero input
+
+Block 6
+
+Everything here is inside `with model:`, so all the bound changes get undone when the block ends and the model comes out unchanged. Sets the lower bound of every boundary reaction to 0, so nothing can come in (things can still leave). Then 1a runs the plain version of the test with ATPM left at its shipped value of 9. It saves the status, and the growth rate only if the solve was optimal.
+
+Block 7
+
+Still inside the same block, so everything is still closed. 1b sets the ATPM lower bound to 0 and solves again. ATPM ships fixed at (9, 9), so this leaves the upper bound at 9 and lets the cell skip maintenance completely. That's what lets the LP solve and give a growth number.
+
+Block 8
+
+The pass logic, with a long comment above it because I changed the criterion for 1a.
+
+- 1a passes if the solve is infeasible, or optimal with growth below tol. The original condition was "growth exactly 0". With zero input and ATPM forcing 9 ATP, nothing can run, so the LP comes back infeasible and there's no growth number to test.
+- What this check is really after is biomass appearing from nothing. That would show up as optimal with growth above 0, which still fails 1a.
+- The strict version of "growth is exactly 0" is 1b. It has to be optimal with growth below tol to pass, so that test didn't get any easier.
+
+If someone says I loosened the test, this is the answer: 1a was relaxed, 1b is the strict one, and both have to pass.
+
+Block 9
+
+Prints both results with their solver status. For 1a it adds a line saying why infeasible is expected. For 1b it prints the growth value in scientific notation, or says there's no growth value if the solve wasn't optimal.
+
+Result: 1a is infeasible and counts as a pass, and 1b is optimal with growth exactly 0.00e+00. Both PASS.
+
+Check 2: glucose 5 to 8
+
+Block 10
+
+Four glucose levels and three lists for growth, status and NH4. For each level, inside its own `with model:`, it sets the glucose lower bound to minus the level (uptake is negative), solves, and stores the status. If the solve is optimal it stores the growth rate and checks whether NH4 uptake is at its bound, meaning the flux and the lower bound agree within tol. If not, it stores None and False. The NH4 check is where the later finding comes from: nitrogen is at its bound by glucose 8, which is why control D in 06 varies the ammonium bound.
+
+Block 11
+
+Pass logic. Every level has to be optimal and every growth rate has to be between 0.4 and 0.7 per hour. The script doesn't say where that range comes from, so I need a source for it.
+
+Block 12
+
+Builds a list of the growth values that exist, prints the minimum and maximum next to the target range, then prints one line per glucose level. A level gets an arrow and "NH4 uptake at its bound" if the NH4 check was true.
+
+Result: PASS, with growth of 0.4118, 0.5008, 0.5898 and 0.6242 per hour at glucose 5, 6, 7 and 8 (0.412 to 0.624 overall). NH4 is at its bound at glucose 8 and not at 5, 6 or 7. Glucose 5 is close to the bottom of the 0.4 to 0.7 range.
+
+Check 3: protons
+
+Block 13
+
+Saves the bounds of EX_h_e. In the file they're open. Later blocks use them to put the proton bound back for the open half of the 3d comparison.
+
+Block 14
+
+Test a. Closes every boundary reaction except protons, which get a lower bound of -1000, and sets ATPM to 0. Then it solves twice with slim_optimize: once for growth, and once with the objective switched to ATPM to get the most ATP it can make. Both have to be 0, because protons alone shouldn't be able to feed growth or make ATP.
+
+Block 15
+
+Test b. Glucose at 6, oxygen at 0, and the rest of the default medium left as it is. It lists every uptake that's still open apart from protons, so the printout shows what else is available. Then it sets the objective to EX_h_e and minimises it. A negative flux is an import, so the minimum is the most protons the model can pull in, and it has to be at least 0.
+
+Block 16
+
+Test c. Same question with everything closed except glucose and protons, so protons can't come in through some other exchange. It also has to come out at 0 or above.
+
+Block 17
+
+Pass logic. slim_optimize returns nan if the solve fails, and nan fails every comparison, so a failed solve counts as FAIL and can't pass by accident. Test a needs both values below tol, and tests b and c need the minimum at or above minus tol. All three have to hold.
+
+Block 18
+
+Prints the result and the four numbers with what each one has to be. Also prints the open uptakes from test b and a note that EX_h_e is open in the file but no pathway can use imported protons.
+
+Result: PASS. Protons-only growth and protons-only max ATP are both 0. The minimum EX_h_e is +7.902 in both test b and test c. Positive is export, so even with protons open and the rest of the medium closed or left as is, the model never imports any and is forced to export about 7.9.
+
+Block 19
+
+3d, the oxygen sweep. Glucose at 6, oxygen at 20, 10, 5, 2, 1 and 0. At each level it solves once with protons at their shipped bounds and once with protons closed. The idea is that if open protons gave free proton motive force, the open column would stay high as oxygen drops. It only passes if the two columns match within tol at every level and growth is 0 at oxygen 0. It prints the table, the largest gap between the columns, and the growth at oxygen 0. The `round(x, 3) + 0.0` in the print is there so a negative zero prints as 0.000 and not -0.000.
+
+Result: PASS. At oxygen 20, 10, 5, 2, 1 and 0 growth is 0.501, 0.345, 0.189, 0.089, 0.056 and 0.000 per hour, and the open and closed columns are identical at every level. The largest gap is 4.44e-15, and growth at oxygen 0 is 0.
+
+What to be ready to defend
+
+- 1a counts infeasible as a pass. The strict test is 1b.
+- Growth of 0 at oxygen 0 is about this model, not the organism. Real B. subtilis can grow slowly without oxygen, so I have to check that before calling it biology.
+- The growth range of 0.4 to 0.7 per hour is the only quantitative check in the script, and it needs a source. The glucose 5 result (0.412) only clears the bottom of the range by 0.012.
+- All these checks show is that the model doesn't make biomass from nothing or get free energy from protons. They say nothing about whether its growth predictions are accurate.
+- The NH4 flag in check 2 is why 06 tests nitrogen supply, so I explain the two together.
 
 ---
 
@@ -112,11 +220,11 @@ Setup
 
 Block 1
 
-The header comment. It gives the oxygen balance dC/dt = kLa(C* - C) - qO2*X - r_root, defines each symbol with units, lists the six steps, and gives a one-line source for each parameter. One thing worth remembering: unlike 01, the absolute amount of carbon matters here, and step 6 is the part that tests it. The longer LIMITATIONS block still needs to be added to this file.
+The header comment. It gives the oxygen balance dC/dt = kLa(C* - C) - qO2*X - r_root, defines each symbol with units, lists the six steps, and gives a one-line source for each parameter. Keep in mind that unlike 01, the absolute amount of carbon matters here, and step 6 is the part that tests it. The longer LIMITATIONS block still needs to be added to this file.
 
 Block 2
 
-Imports cobra for the model, warnings to hide cobra's solver noise, json to save results, and solve_ivp from scipy.integrate for the step 1 ODE. Only solve_ivp is imported by name; the rest are whole modules.
+Imports cobra for the model, warnings to hide cobra's solver noise, json to save results, and solve_ivp from scipy.integrate for the step 1 ODE. Only solve_ivp is imported by name. The rest are whole modules.
 
 Block 3
 
@@ -134,7 +242,7 @@ STEP 1 fixed qO2
 
 Block 6
 
-Constants kLa 10 and qO2_fixed 5. Both are arbitrary. This step only needs some numbers to solve with.
+Constants kLa 10 and qO2_fixed 5. Both are arbitrary. This step just needs some numbers to solve with.
 
 Block 7
 
@@ -146,7 +254,7 @@ Numerical solution. solve_ivp runs from 0 to 10 hours starting at saturation, wi
 
 Block 9
 
-Hand solution and comparison. At steady state dC/dt = 0, so kLa(C* - C) = qO2*X, which rearranges to C = Cstar - qO2*X/kLa. The script computes that directly and compares it with the solver's answer. The point of step 1 is only to confirm the ODE is solved correctly before anything gets built on it. Nothing from this step goes on the poster.
+Hand solution and comparison. At steady state dC/dt = 0, so kLa(C* - C) = qO2*X, which rearranges to C = Cstar - qO2*X/kLa. The script computes that directly and compares it with the solver's answer. Step 1 is only there to confirm the ODE is solved correctly before I build anything on it. Nothing from this step goes on the poster.
 
 STEP 2 the FBA response
 
@@ -160,7 +268,7 @@ An empty cache dict keyed on the pair (glucose, ceiling), since those are the on
 
 Block 12
 
-oxygen_ceiling(C, qm, ksb). Michaelis-Menten. It turns a dissolved oxygen concentration into the most oxygen uptake the bacteria could sustain there. This is kinetics, not metabolism: it says what's available, not what's used.
+oxygen_ceiling(C, qm, ksb). Michaelis-Menten. It turns a dissolved oxygen concentration into the most oxygen uptake the bacteria could sustain there. This is the kinetics side. It says how much oxygen is available, not how much gets used.
 
 Block 13
 
@@ -171,9 +279,9 @@ fba_at(ceiling, glucose). The center of the two-way coupling, and the function I
 3. Hold growth at 50% of maximum and maximise butanediol.
 4. Same floor, maximise acetoin.
 
-LP 2 is the one to understand. Above a certain ceiling the cell runs out of nitrogen (NH4 sits at its bound) and extra oxygen stops changing growth, so many different oxygen uptakes give the same maximum growth and the solver just picks one. The same problem gave 17.041 on one run and 20.000 on another, and whichever came back went straight into the oxygen balance. Minimising oxygen at fixed maximum growth makes the answer deterministic and picks the parsimonious solution, which is the physically sensible one.
+LP 2 is the one to understand. Above a certain ceiling the cell runs out of nitrogen (NH4 sits at its bound) and extra oxygen stops changing growth, so lots of different oxygen uptakes give the same maximum growth and the solver just picks one. The same problem gave 17.041 on one run and 20.000 on another, and whichever came back went straight into the oxygen balance. Minimising oxygen at fixed maximum growth makes the answer repeatable and picks the parsimonious solution, which is the one that makes physical sense.
 
-Sign convention: uptake is a negative flux, so maximising EX_o2_e means minimising uptake, and the result is negated before it's returned.
+Sign convention: uptake is a negative flux, so maximising EX_o2_e means minimising uptake, and the result gets negated before it's returned.
 
 Block 14
 
@@ -181,7 +289,7 @@ max_useful_o2(glucose). Two LPs with the oxygen bound set effectively to infinit
 
 Block 15
 
-Prints ceiling, actually used, growth, butanediol and acetoin at eight dissolved oxygen values. Printing ceiling next to used makes a mismatch easy to see, which an earlier version of this script got wrong without anyone noticing.
+Prints ceiling, actually used, growth, butanediol and acetoin at eight dissolved oxygen values. Printing ceiling next to used makes a mismatch easy to see, which an earlier version of this script got wrong and I didn't catch it.
 
 STEP 3 roots and the aeration sweep
 
@@ -191,7 +299,7 @@ root_uptake(C, ksr). Michaelis-Menten for the roots, so they draw less oxygen wh
 
 Block 17
 
-U_cache and useful_cap(glucose). A cached wrapper around max_useful_o2 so U gets computed once per glucose level instead of once per call.
+U_cache and useful_cap(glucose). A cached wrapper around max_useful_o2 so U gets computed once per glucose level and not once per call.
 
 Block 18
 
@@ -203,7 +311,7 @@ Bisecting the balance with a fresh LP at every midpoint would be around 90,000 s
 - Ceiling from c_min up to U: used equals the ceiling, because the bound is binding.
 - Ceiling at or above U: used is U.
 
-c_min rises fast as carbon falls: about 0 at glucose 5, 0.667 at glucose 3, 1.111 at glucose 2 and 1.556 at glucose 1 (ATPM 9; these match the c_min column in the 06 output). An earlier version of the rule had no c_min term, so glucose 1, 2 and 3 were being skipped with "uptake rule FAILED" until I caught it.
+c_min rises fast as carbon falls: about 0 at glucose 5, 0.667 at glucose 3, 1.111 at glucose 2 and 1.556 at glucose 1 (ATPM 9; these match the c_min column in the 06 output). An earlier version of the rule had no c_min term, so glucose 1, 2 and 3 were skipped with "uptake rule FAILED" until I caught it.
 
 The function finds c_min with a coarse scan and then bisects it down to about 1e-14. Uptake jumps from 0 to c_min, and the coarse value left the rule wrong within one step of the jump, which gave 231 warnings. It then checks the rule across the whole oxygen range and returns the worst error.
 
@@ -217,7 +325,7 @@ Runs calibrate_rule at the default glucose, prints U, c_min and the worst error,
 
 Block 21
 
-net_gain. How fast dissolved oxygen is rising at a given concentration: supply from the pump minus the bacteria minus the roots. Zero means steady state. It uses the rule when RULE_OK and a real LP otherwise.
+net_gain. How fast dissolved oxygen is rising at a given concentration: supply from the pump minus the bacteria minus the roots. Zero means steady state. It uses the rule when RULE_OK and a real LP if not.
 
 Block 22
 
@@ -225,7 +333,7 @@ steady_state. Finds where net_gain is zero by bisection, 25 halvings of the inte
 
 Block 23
 
-kla_values and X_values. The aeration grid is built by multiplying by 1.28 repeatedly from 0.001 to 50, giving 44 log-spaced points. Two things to defend here. It's logarithmic because kLa covers five orders of magnitude and a linear grid would put nearly all its points at the top. It goes down to 0.001 because the kLa needed for a given dissolved oxygen level scales with X. A floor of 0.05 was fine at X 0.03 but cut off the butanediol peak at X 2.2e-4: the maximum came out as 8.750 when 9.291 was sitting just below the grid, which made retention look better than it was and hid conflicts.
+kla_values and X_values. The aeration grid is built by multiplying by 1.28 repeatedly from 0.001 to 50, which gives 44 log-spaced points. Two things to defend here. It's logarithmic because kLa covers five orders of magnitude and a linear grid would put nearly all its points at the top. It goes down to 0.001 because the kLa needed for a given dissolved oxygen level scales with X. A floor of 0.05 was fine at X 0.03 but cut off the butanediol peak at X 2.2e-4: the maximum came out as 8.750 when 9.291 was sitting just below the grid, which made retention look better than it was and hid conflicts.
 
 Block 24
 
@@ -233,21 +341,21 @@ run_sweep. For each kLa it solves the steady state, gets real LP values at that 
 
 Block 25
 
-bd_retention(rows, threshold). The hypothesis test, and the function I most need to be able to justify. It doesn't ask where the butanediol maximum sits. It asks how much of the butanediol available at any aeration rate can still be had while dissolved oxygen stays above what the roots need, and returns that as a fraction.
+bd_retention(rows, threshold). The hypothesis test, and the function I most need to be able to justify. Instead of asking where the butanediol maximum sits, it asks how much of the butanediol available at any aeration rate can still be had while dissolved oxygen stays above what the roots need, and returns that as a fraction.
 
 The earlier version found the aeration rate that maximised butanediol and checked whether the roots were safe there. That was biased: when butanediol is flat over many aeration rates, the first maximum found is the lowest kLa, which is also the lowest dissolved oxygen, so it reported a conflict almost every time. Switching to the retention question dropped the conflict rate from 96% to 70%.
 
 It also guards the case where maximum butanediol is zero, which would otherwise divide by zero and report 100% lost when there was nothing to lose.
 
-The 95% cutoff used elsewhere to call something a conflict is a choice, not a derived number. The tables print the actual retention in every cell so anyone can apply a different cutoff.
+The 95% cutoff I use to call something a conflict is a choice, not a derived number. Every cell in the tables prints the actual retention, so anyone can apply a different cutoff.
 
 Block 26
 
-peak_on_edge(rows). Returns True if the butanediol maximum lands on the first or last aeration rate, which would mean the grid might be too narrow. It runs in steps 3 to 6 and fires in five cells, all at q_max 4.56 with Ks_bacteria 0.03. Extending the grid to kLa 400 only moves butanediol from 9.310 to 9.312, so those are asymptotes and not truncations, and retention isn't overstated there.
+peak_on_edge(rows). Returns True if the butanediol maximum lands on the first or last aeration rate, which would mean the grid might be too narrow. It runs in steps 3 to 6 and fires in five cells, all at q_max 4.56 with Ks_bacteria 0.03. Extending the grid to kLa 400 only moves butanediol from 9.310 to 9.312, so those are asymptotes, not truncations, and retention isn't overstated there.
 
 Block 27
 
-best_bd_row(rows). Among the aeration rates that reach essentially the maximum (within 0.1%), it reports the one with the highest dissolved oxygen. That's deliberately the opposite bias from the earlier version, which took the lowest.
+best_bd_row(rows). Among the aeration rates that reach basically the maximum (within 0.1%), it reports the one with the highest dissolved oxygen. That's deliberately the opposite bias from the earlier version, which took the lowest.
 
 Block 28
 
@@ -269,7 +377,7 @@ Counters: one tally per threshold, a total, and edge_hits.
 
 Block 32
 
-The triple loop. For each combination it runs the sweep once, checks for a grid-edge peak, then scores it at all four thresholds. Each set is solved once and scored four times, because the threshold changes the scoring but not the oxygen balance. A conflicting cell is marked with an asterisk.
+The triple loop. For each combination it runs the sweep once, checks for a grid-edge peak, then scores it at all four thresholds. Each set is solved once and scored four times, because the threshold changes the scoring but not the oxygen balance. A conflicting cell gets an asterisk.
 
 Block 33
 
@@ -287,7 +395,7 @@ Constants: cell_dry_mass 2.2e-13 g (BNID 115203), five CFU/mL values from 1e5 to
 
 Block 36
 
-The triple loop: X crossed with q_max and Ks_bacteria. X is CFU/mL times 1000 times dry mass per cell. Each retention value is also appended to spread, keyed on the pair of q_max and Ks.
+The triple loop: X crossed with q_max and Ks_bacteria. X is CFU/mL times 1000 times dry mass per cell. Each retention value also gets appended to spread, keyed on the pair of q_max and Ks.
 
 Block 37
 
@@ -297,13 +405,13 @@ STEP 6 the glucose axis
 
 Block 38
 
-Header. Includes a max BD column, because when maximum butanediol is near zero the retention percentage means nothing, and that should be visible instead of hidden.
+Header. Includes a max BD column, because when maximum butanediol is near zero the retention percentage means nothing, and that should show instead of being hidden.
 
 Block 39
 
 The glucose loop: eight carbon bounds from 1 to 20 crossed with five q_max values. Each glucose level needs its own calibrate_rule call, since U and c_min both depend on carbon. It sets the module-level glucose_level before sweeping so the cache and the rule use the right value.
 
-This is the step that changed the conclusion. Butanediol capacity peaks at an oxygen uptake of roughly glucose/2.3, from the C:O invariant in 01. The roots need about 94 uM while Ks_bacteria is about 3 uM, so wherever the roots are comfortable the bacterial ceiling has already flattened out near q_max. That suggests the conflict comes down to whether q_max exceeds glucose/2.3, but the table doesn't follow that rule cleanly. At glucose 20, q_max 10.02 is above 20/2.3 = 8.7, and still 99% is kept. So it's a rough guide only and shouldn't go on the poster as a clean condition.
+This is the step that changed the conclusion. Butanediol capacity peaks at an oxygen uptake of roughly glucose/2.3, from the C:O invariant in 01. The roots need about 94 uM while Ks_bacteria is about 3 uM, so wherever the roots are comfortable the bacterial ceiling has already flattened out near q_max. That suggests the conflict comes down to whether q_max exceeds glucose/2.3, but the table doesn't follow that rule cleanly. At glucose 20, q_max 10.02 is above 20/2.3 = 8.7, and still 99% is kept. So it's only a rough guide and shouldn't go on the poster as a clean condition.
 
 What the table does show: below glucose 5 every q_max tested conflicts, including 4.56, which never conflicts at glucose 10. Above glucose 15 almost nothing conflicts. The earlier conclusion that the result depended on q_max and nothing else came from only ever sweeping glucose at 5 and above.
 
@@ -318,12 +426,12 @@ What to be ready to defend
 - The pattern of more oxygen capacity being worse breaks at glucose 1, where retention is 59.8% at q_max 4.56 and 63.1% at 10.02.
 - Maximum butanediol at glucose 1 to 3 is only 0.63 to 2.92, against 9.32 at glucose 10. The trade-off is sharper at low carbon but there's much less butanediol to trade, so both numbers have to be quoted together.
 - Carbon supply from root exudates isn't measured anywhere in this project. After step 6, that's the number the conclusion rests on.
-- FVA at both optima gives a minimum of zero for both compounds. The model shows maximum capacity under a growth constraint, which is necessary but not sufficient. This caveat goes with every claim in the project, not just this script.
+- FVA at both optima gives a minimum of zero for both compounds. The model shows maximum capacity under a growth constraint, which is necessary but not sufficient. That caveat applies to every claim in the project, not just this script.
 - X is the dose applied, not a measured steady-state population, and the bacteria don't grow in this model.
 
 # 06_controls.py: code notes
 
-Five controls, A to E. Each asks whether a headline result still holds when the question is posed differently. The model is loaded once, and every control calls restore() afterwards, which puts bounds, medium and objective back exactly as loaded, the same way 01 does.
+Five controls, A to E. Each one asks whether a headline result still holds when the question is posed differently. The model is loaded once, and every control calls restore() afterwards, which puts bounds, medium and objective back exactly as loaded, the same way 01 does.
 
 Setup
 
@@ -347,7 +455,7 @@ Baseline
 
 Block 5
 
-The 01 sweep on the coarse grid with the biomass objective and a 50% floor, so every control is compared against the same grid and not 01's finer one. It gives 2.251 / 1.155 / 1.950x against 01's 2.298 / 1.157 / 1.986x, so coarsening costs about 0.04 in the separation.
+The 01 sweep on the coarse grid with the biomass objective and a 50% floor, so every control gets compared against the same grid and not 01's finer one. It gives 2.251 / 1.155 / 1.950x against 01's 2.298 / 1.157 / 1.986x, so coarsening costs about 0.04 in the separation.
 
 Control A, ATP objective
 
@@ -357,7 +465,7 @@ Tests whether the 2x separation needs a growth objective at all, by maximising A
 
 Important detail: ATPM ships with bounds (9.0, 9.0), fixed, not as a floor. Maximising a reaction pinned at 9 returns 9 every time, so the control would test nothing. Block 6 frees the upper bound to 1000 and restores it afterwards. An earlier version of this control missed that and its result was meaningless.
 
-Result, and it's a negative one: the separation falls from 1.950x to 1.253x. The 2x doesn't survive an ATP objective, so it's a property of growth-constrained metabolism and not of the stoichiometry alone. Report it that way.
+Result, and it's a negative one: the separation falls from 1.950x to 1.253x. The 2x doesn't survive an ATP objective, so it's a property of growth-constrained metabolism, not of the stoichiometry alone. That's how I report it.
 
 Control C, growth floor
 
@@ -365,7 +473,7 @@ Block 7
 
 Runs the same sweep at floors of 30, 50, 70 and 90 percent to see whether the separation depends on where the floor sits.
 
-Result: 1.943x at 30%, 1.950x at 50%, 2.432x at 70%, 3.015x at 90%. It holds at 30 and 50 and drifts upward above that, with acetoin losing points to the edge rule at 90% (n drops from 7 to 4). My earlier claim that it was robust across 30/50/70/90 isn't supported. Say it holds at 30 and 50 and drifts above that.
+Result: 1.943x at 30%, 1.950x at 50%, 2.432x at 70%, 3.015x at 90%. It holds at 30 and 50 and drifts upward above that, with acetoin losing points to the edge rule at 90% (n drops from 7 to 4). My earlier claim that it was robust across 30/50/70/90 isn't supported. What I can say is that it holds at 30 and 50 and drifts above that.
 
 Control D, medium
 
@@ -387,7 +495,7 @@ fba_at(ceiling, glucose, atpm_lb). The same four-LP response as 05 block 13, wit
 
 Block 11
 
-calibrate(glucose, atpm_lb) and predict(...). The same uptake rule as 05 blocks 18 and 19, recalibrated for each ATPM value. This matters because changing ATPM changes which ceilings the LP is feasible at, so c_min moves. At glucose 1 it's 1.556 at ATPM 9, 0.556 at 4.5 and 0 at ATPM 0, which is the maintenance cost showing up directly as an oxygen requirement.
+calibrate(glucose, atpm_lb) and predict(...). The same uptake rule as 05 blocks 18 and 19, recalibrated for each ATPM value. That matters because changing ATPM changes which ceilings the LP is feasible at, so c_min moves. At glucose 1 it's 1.556 at ATPM 9, 0.556 at 4.5 and 0 at ATPM 0, which is the maintenance cost showing up directly as an oxygen requirement.
 
 Block 12
 
@@ -409,7 +517,7 @@ Tries to load models2/iBsu1147.json and says why it's missing if it isn't there.
 
 What the controls say overall
 
-The separation holds at growth floors of 30 and 50 percent and holds across nitrogen supply, but it doesn't survive an ATP objective and it drifts above a 70 percent floor. The low-carbon conflict in 05 survives removing maintenance cost entirely. The one control that would test the model itself hasn't been run.
+The separation holds at growth floors of 30 and 50 percent and across nitrogen supply, but it doesn't survive an ATP objective and it drifts above a 70 percent floor. The low-carbon conflict in 05 survives removing maintenance cost entirely. The one control that would test the model itself hasn't been run.
 
 # 07_figures.py: code notes
 
@@ -435,7 +543,7 @@ load_fine. Reads fine.json and returns glucose, oxygen, butanediol and acetoin a
 
 Block 5
 
-optima(glc, o2, grid). For each glucose row it finds the oxygen value with the highest product and drops any optimum at or above 0.75 times the top of the oxygen grid. That's 01's edge rule, copied here so the figures use the same filter as the numbers. Rows that are all nan are skipped. It returns the glucose values that survived and their optimal oxygen values.
+optima(glc, o2, grid). For each glucose row it finds the oxygen value with the highest product and drops any optimum at or above 0.75 times the top of the oxygen grid. That's 01's edge rule, copied here so the figures use the same filter as the numbers. Rows that are all nan get skipped. It returns the glucose values that survived and their optimal oxygen values.
 
 Figure 1
 
@@ -467,10 +575,10 @@ fig4_validation. x is qO2 at onset and y is the acetoin fraction, acetoin over (
 
 What it gives: x0 = 7.76 with a 95% interval of about [6.16, 9.37], k about 0.43, pseudo-R2 0.62. Things to be ready for:
 
-- The point estimate is inside the window, but the interval runs past the upper edge (9.37 against 8.50). "Falls inside the window" is true of x0, not of its whole interval.
+- The point estimate is inside the window, but the interval runs past the upper edge (9.37 against 8.50). "Falls inside the window" is true of x0, not its whole interval.
 - 1.96 is the normal value. With 16 points and 2 parameters a t value (about 2.145) would give a slightly wider interval, roughly plus or minus 1.76.
 - The data aren't a clean switch. Between qO2 4.3 and 9.8 the acetoin fraction jumps around: SM-V1 (4.3), SM-V4 (5.0) and SM-V5 (7.9) are all under 20% acetoin, while SM-V7 (6.1) is about 76%. That scatter is where the 0.62 comes from.
-- It's the same pseudo-R2 caveat as 02: same formula, but the plain "variance explained" reading belongs to linear regression.
+- Same pseudo-R2 caveat as 02: same formula, but the plain "variance explained" reading belongs to linear regression.
 
 Figure 5
 
@@ -480,6 +588,6 @@ fig5_coupling. Reads coupling.json and sorts the X keys numerically, one line st
 
 Block 12
 
-The green shaded region is the range of kLa where dissolved oxygen is at or above the root minimum, drawn for the first key after sorting (the smallest X). I shaded the aeration range and not the dissolved oxygen band, because the band covered most of the panel and made everything look safe. Check that the smallest X is the one you mean to call the default. If the default is 2.2e-4 and the three values are 1e5, 1e6 and 1e7 CFU/mL, the smallest is not the default.
+The green shaded region is the range of kLa where dissolved oxygen is at or above the root minimum, drawn for the first key after sorting (the smallest X). I shaded the aeration range and not the dissolved oxygen band, because the band covered most of the panel and made everything look safe. Check that the smallest X is the one I mean to call the default. If the default is 2.2e-4 and the three values are 1e5, 1e6 and 1e7 CFU/mL, the smallest is not the default.
 
 The x axis is log because the kLa grid is log-spaced. The right axis top is 15 percent above the largest dissolved oxygen value.
