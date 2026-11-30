@@ -1,3 +1,18 @@
+# LIMITATIONS
+# - X is held constant and the bacteria don't grow, so it's the dose I
+#   applied, not a measured steady-state population.
+# - The 2.2e-13 g/cell figure is calculated, not weighed. Another source
+#   gives a number more than 2x higher. STEP 5 shows retention stays flat
+#   from 1e5 to 1e9 CFU/mL, so it doesn't change the result, but the
+#   figure isn't precise.
+# - q_max was measured in a riboflavin overproducer (Hu 2017), not GB03.
+# - None of the reservoirs actually has glucose at 10. The C:O ratio
+#   doesn't change in 01, but here the absolute carbon bound does move
+#   the answer (STEP 6).
+# - The FVA minimum is zero for both products, so this is the maximum
+#   capacity under a growth constraint. It shows the products are
+#   possible, not that they'd actually happen.
+
 # 05 - reservoir coupling
 # DO balance in the reservoir:
 #   dC/dt = kLa*(Cstar - C) - qO2*X - r_root
