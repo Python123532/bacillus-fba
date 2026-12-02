@@ -697,12 +697,66 @@ The ATPM levels are no longer round numbers. They are 11.28 and 7.44, the Tannle
 
 Result. The conflict holds in all 15 glucose by ATPM combinations, including both CI bounds and the cold-reservoir level. At ATPM 9 the numbers reproduce 05 STEP 6 exactly at 63.1, 53.1 and 54.1 per cent, which is the check that the reimplementation is faithful.
 
+02b_heyman_check.py
+
+A second outside dataset, added 2026-12-01. Heyman et al. 2019 grew Bacillus licheniformis in shake flasks and changed the oxygen supply by changing how full the flask was. Labelled POST HOC because I read their numbers before writing the pass rule.
+
+Block 02b data
+
+The H dictionary holds the numbers from the Results text of the paper. Max butanediol drops from 80 g/L at an oxygen supply of 4 mmol/L/h to 65 g/L at 16. Acetoin goes from 2 to 12 g/L between 4 and 13, then 28 g/L at 16. The 13 row has no butanediol number because the paper only gives the two ends of that line. Nothing was read off a graph by hand.
+
+Block 02b-1
+
+Direction. Butanediol has to fall as oxygen rises and acetoin has to rise. It also reads fine.json and works out the model's two optimal ratios the same way 01 does. A higher carbon to oxygen ratio means less oxygen per carbon, so butanediol peaking at the higher ratio means it peaks at less oxygen. Data and model agree. PASS. This is the one outside result that supports the actual mechanism.
+
+Block 02b-2
+
+Size of the gap. Butanediol falls across the whole tested range, so its best oxygen is at 4 or lower. Acetoin climbs across the whole range, so its best is at 16 or higher. That makes the gap at least 16 divided by 4, so 4x. The model says 1.986x. FAIL against the 1.80 to 2.20 band. Worth knowing that 4x is a floor and not a measurement, since neither optimum sits inside their tested window.
+
+Block 02b limits
+
+Prints what the check cannot do. Different species. Their oxygen axis is how much the flask can supply, not what a cell takes up. They report concentrations at the end of the batch, the model reports rates. Glucose is not matched. Only the direction and the ratio survive all that.
+
+06e_second_model.py
+
+The second model control, added 2026-12-01. Everything else in the project runs on iYO844. If the 2x gap is a quirk of that one model, nothing else would catch it. Takes about six minutes.
+
+Block 06e specs
+
+SPECS lists the two other models, iBsu1147 and iBB1018, with each one's biomass reaction, butanediol exchange and acetoin exchange. The IDs are different in every model, which is why they have to be listed by hand. Both models come from the GEMcompare collection on GitHub, MIT licence, and their hashes are in CHECKSUMS.txt.
+
+Block 06e sweep
+
+sweep is the same loop as 01, unchanged on purpose. Same glucose grid, same oxygen grid, same 50% growth floor. If the method changed, a different answer could just be the new method.
+
+Block 06e edge filter
+
+One real difference from 01. 01 only throws out a peak sitting at the top of the oxygen grid. This filters the bottom too. A peak stuck at the lowest oxygen means the real best point is below the grid, so the number is junk. 01 never needed this because every iYO844 peak sits well inside the grid, but iBsu1147 would have reported 7.65x without it, which is nonsense.
+
+Block 06e results
+
+Pass rule set before running, separation inside 1.80 to 2.20. iBsu1147 gives 1.193x from only 3 of 18 glucose rows, because 15 rows had their butanediol peak stuck on the floor. FAIL. iBB1018 makes no acetoin that leaves the cell anywhere, so there is no ratio to compute. FAIL by default.
+
+Block 06e diagnosis
+
+Explains each failure. For iBsu1147 it pushes the oxygen grid down to 0.02 and the butanediol peak is still on the floor at glucose 10 and 15. Butanediol just keeps rising as oxygen drops, so there is no hump and no best ratio. For iBB1018 it prints the acetoin reactions. The pathway is there and acetoin gets made inside the cell, but the only reaction crossing the membrane runs inwards, so it can never get out. That is a gap in how the model was built, not biology.
+
+What 06e means overall
+
+The 2x gap is a result in iYO844, not a property of Bacillus subtilis.
+
+memote report
+
+Not a script, it is a command. memote is the standard quality scorecard for genome scale models. It reads SBML, so the JSON model gets converted first with one line of cobra, then memote runs on the converted file, then the converted file gets deleted. Score 85.6% overall. Consistency 98.2%, which covers mass balance and making energy from nothing, and backs up 03-7. Gene annotation is low at 36.7%, but nothing in this project depends on gene IDs. This grades iYO844, not the analysis.
+
 Validation ledger, short version
 
-PASS: 03-4 through 03-10, seven of seven. 01b-1 capacity. 01b-2 loopless. 06-B conflict survives every data-anchored maintenance level.
+PASS. 03-4 through 03-10, seven of seven. 01b-1 capacity. 01b-2 loopless. 06-B conflict survives every data based maintenance level. 02b-1 Heyman direction.
 
-FAIL: 02-1 point prediction outside the CI. 02-6 RQ never enters the reported band. 05b-2 Moes switch out by a factor of 5.09.
+FAIL. 02-1 point prediction outside the CI. 02-6 RQ never enters the reported band. 05b-2 Moes switch out by a factor of 5.09. 06-C separation leaves the band at 70% and 90% growth floors, against a POST HOC rule. 02b-2 Heyman gap at least 4x against the model's 1.986x. 06e the separation shows up in neither other model.
 
-FRAGILE: 02-3 single runs move x0 outside the window. 02-4 a straight line fits as well as a switch. 02-5 the verdict flips with the qO2 column.
+DEPENDS ON A CHOICE. 06-A an ATP objective drops the separation to 1.253x, so the 2x needs a growth objective.
 
-NEGATIVE: 01b-3 the ridge is not on a phase boundary.
+FRAGILE. 02-3 dropping SM-10 alone moves x0 outside the window. 02-2 the bootstrap upper bound of 14.19 is past the highest oxygen tested. 02-5 the verdict flips with the qO2 column. 02-4 a straight line fits as well as a switch.
+
+NEGATIVE. 01b-3 the ridge is not on a phase boundary.
