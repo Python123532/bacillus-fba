@@ -83,6 +83,12 @@ the only validation in this project is 02 (Rebecchi) and 05b (Moes).
         This says the PATHWAY IS PRESENT. It does NOT say GB03 behaves
         like strain 168, which is what iYO844 actually models.
 
+[03-11] Least O2 per glucose for each product vs the NADH balance
+        acetoin  product 1.0000 per glucose, O2 1.0000 per glucose, hand 1.0
+        2,3-BD   product 1.0000 per glucose, O2 0.5000 per glucose, hand 0.5
+        ratio acetoin O2 / BD O2 = 2.0000, hand 2.0
+        matches the hand numbers: PASS
+
 ======================================================================
 VALIDATION LEDGER, point checks
   03-4 Tannler batch point           PASS
@@ -92,6 +98,7 @@ VALIDATION LEDGER, point checks
   03-8 biomass MW = 1 g/mmol         PASS
   03-9 pathway GPRs                  PASS
   03-10 pathway present in GB03      PASS
-  7 of 7 passed
+  03-11 O2 per glucose vs NADH       PASS
+  8 of 8 passed
   ATPM range implied by Tannler for control 06-B: (7.44, 11.28)
 ======================================================================

@@ -428,6 +428,36 @@ the run, so it is not in the repo.
 
 ---
 
+### L-18 Check 03-11, oxygen per glucose against the NADH balance
+
+Date 2026-12-02
+Label PRE-REGISTERED prediction, method fixed once
+
+The prediction is from 2026-11-24, when I worked the pathway out by hand.
+Glycolysis makes 2 NADH per glucose. Acetoin uses none of it, so the cell needs
+1 O2 per glucose. Butanediol uses one NADH in its last step, so it needs 0.5. That
+is where the 2.000 printed by 01 comes from.
+
+03-11 checks it in the model. Growth and maintenance are switched off so the model
+only has to make the product, the product is pinned at its maximum, and the model
+is asked for the least oxygen. Pass rule, both within 1e-6 of 1 and 0.5.
+
+PASSED. 1.0000 and 0.5000, ratio 2.0000.
+
+How it got here, in order. Before 03-11 existed, a quick version of the test was
+run once on 2026-12-02 and showed the same two numbers. The predicted values could
+not be tuned, they were fixed on 11-24, but I did see the answer before the check
+was written into 03. The first scripted version then failed, because it let the
+product slip by 1e-6 instead of pinning it, which let the oxygen come out about
+5e-6 short of the hand values. That is solver noise, not chemistry. I fixed the
+method by pinning the product and left the 1e-6 rule as it was.
+
+Why it matters. 01 shows the 2x gap at the level of the whole sweep. 03-11 shows
+it comes straight from the reaction recipes, which is what the hand calculation
+said it should.
+
+---
+
 ## Summary table
 
 | entry | subject | date | label |
@@ -449,3 +479,4 @@ the run, so it is not in the repo.
 | L-15 | second model control | 2026-12-01 | PRE-REGISTERED, failed |
 | L-16 | Heyman second dataset | 2026-12-01 | POST HOC, direction passed, size failed |
 | L-17 | memote quality report | 2026-12-01 | DESIGN CHOICE, 85.6% |
+| L-18 | 03-11 O2 per glucose | 2026-12-02 | PRE-REGISTERED prediction, passed |

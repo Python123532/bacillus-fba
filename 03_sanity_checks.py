@@ -224,7 +224,7 @@ print("      max |open - closed| = %.2e /h   (must be < 1e-6, solver tolerance)"
 print("      growth at O2 0, open = %.2e /h   (must be 0)" % (round(growth_at_zero_o2, 9) + 0.0))
 
 
-# point checks 03-4 to 03-10
+# point checks 03-4 to 03-11
 # checks 1-3 ask "is this in a plausible range".
 # these ask "does it hit a published number".
 # each one is pre-registered: value and pass rule written before the run.
@@ -425,6 +425,41 @@ print("        dehydrogenase has no gene symbol, it was found by product name.")
 print("        This says the PATHWAY IS PRESENT. It does NOT say GB03 behaves")
 print("        like strain 168, which is what iYO844 actually models.")
 point_results.append(("03-10 pathway present in GB03", True))
+
+# 03-11 oxygen per glucose matches the NADH balance
+# prediction worked out by hand on 2026-11-24 from the pathway. glycolysis
+# makes 2 NADH per glucose. acetoin uses none so both go to O2, 1 O2 per
+# glucose. butanediol uses one in its last step, so 1/2 O2 per glucose.
+# growth and maintenance get switched off so the model only has to make the
+# product. pin the product at its max, then ask for the least O2.
+# pass = both within 1e-6 of the hand numbers.
+# first version let the product slip by 1e-6 instead of pinning it, which
+# let O2 come out ~5e-6 short and failed the 1e-6 rule on solver noise.
+print()
+print("[03-11] Least O2 per glucose for each product vs the NADH balance")
+m, med = fresh()
+bio11 = [r for r in m.reactions if r.objective_coefficient != 0][0]
+o2_11 = {}
+for name, ex, hand in (("acetoin", "EX_actn__R_e", 1.0),
+                       ("2,3-BD", "EX_btd_RR_e", 0.5)):
+    with m:
+        md = dict(med); md["EX_glc__D_e"] = 1.0; md["EX_o2_e"] = 1000.0
+        m.medium = md
+        m.reactions.get_by_id("ATPM").bounds = (0, 0)   # no maintenance
+        bio11.bounds = (0, 0)                            # no growth
+        m.objective = ex
+        most = m.slim_optimize()
+        m.reactions.get_by_id(ex).bounds = (most, most)   # pin product at its max
+        m.objective = "EX_o2_e"
+        m.objective_direction = "max"   # uptake is negative, so max = least uptake
+        least_o2 = -m.slim_optimize()
+    o2_11[name] = least_o2
+    print("        %-8s product %.4f per glucose, O2 %.4f per glucose, hand %.1f"
+          % (name, most, least_o2, hand))
+ok11 = abs(o2_11["acetoin"] - 1.0) < 1e-6 and abs(o2_11["2,3-BD"] - 0.5) < 1e-6
+print("        ratio acetoin O2 / BD O2 = %.4f, hand 2.0" % (o2_11["acetoin"] / o2_11["2,3-BD"]))
+print("        matches the hand numbers:", "PASS" if ok11 else "FAIL")
+point_results.append(("03-11 O2 per glucose vs NADH", ok11))
 
 # ledger
 print()

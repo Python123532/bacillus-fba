@@ -109,4 +109,4 @@ CONTROL E  second model
   06e_second_model_output.txt. failed in both other models.
 
 ==============================================================
-took 421 seconds
+took 227 seconds

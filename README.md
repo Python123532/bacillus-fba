@@ -29,7 +29,7 @@ a different text encoding and git then thinks the files are binary.
 |---|---|
 | 01 | BD C:O* 2.298, acetoin 1.157, separation 1.986x |
 | 02 | x0 = 7.76, 95% CI 6.16-9.37, pseudo-R^2 0.618 |
-| 03 | 3 of 3 range checks pass, 7 of 7 point checks pass (really about 5, see ledger) |
+| 03 | 3 of 3 range checks pass, 8 of 8 point checks pass (really about 6, see ledger) |
 | 05 | 88/120 (73%) conflict at the 3 mg/L threshold |
 | 06 | baseline 1.950x, ATP objective 1.253x |
 
@@ -113,7 +113,7 @@ than buried. Details in `04_code_notes.md`.
   outside tests here are 02 and 05b.
 - 03-5's intercept (0.375) is just the maintenance cost divided by the ATP
   yield, 9/24, so that part reads back a number that was set by hand. Only the
-  slope is independent. The 7 point checks are closer to 5.
+  slope is independent. The 8 point checks are closer to 6.
 - 02b-1 is the one outside result that goes the project's way. Heyman's data
   agree with the model about which product each oxygen level favours, butanediol
   low and acetoin high. The direction holds even though the size does not.
@@ -121,6 +121,10 @@ than buried. Details in `04_code_notes.md`.
   the section covering mass balance and energy from nothing. That independently
   backs up 03-7. Report in `iYO844_memote_report.html`. This grades iYO844, not
   the analysis here.
+- 03-11 is where the stoichiometry gets checked directly. With growth and
+  maintenance switched off, the model needs exactly 1 O2 per glucose for acetoin
+  and 0.5 for butanediol, the same as the hand NADH balance. That is where the
+  2x in 01 comes from.
 - 03-8 passes at +4.3% against a +/-5% limit. It barely passes.
 - 01's edge rule only drops peaks that land at the top of the oxygen grid, never
   the bottom. Every iYO844 optimum sits well inside the grid so nothing is wrong
