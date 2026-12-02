@@ -30,14 +30,15 @@ Model: iYO844 | biomass: BIOMASS_BS_10 | exchanges: 229
 POINT CHECKS vs published B. subtilis numbers
 these are VERIFICATION, not validation. they ask whether the model
 reproduces numbers the model (or its curators) were built against.
-the only validation in this project is 02 (Rebecchi) and 05b (Moes).
+the outside tests in this project are 02 (Rebecchi), 02b (Heyman)
+and 05b (Moes).
 ======================================================================
 
 [03-4] Tannler batch point, glucose 8.71 / O2 18
        growth   model 0.609 /h        | iYO844 published 0.61 | in vivo 0.67 +/- 0.02
        acetate  model 5.539 mmol/gDW/h | iYO844 published 5.53 | in vivo 4.28 +/- 0.29
        vs in vivo: growth -9%, acetate +29%
-       reproduces published iYO844 growth within 10%%: PASS
+       reproduces published iYO844 growth within 10%: PASS
 
 [03-5] Maximum biomass yield, Pirt line over glucose 1-6
        q_glc = 11.2320*mu + 0.3750   (slope = 1/Y_max, intercept = maintenance)
@@ -47,7 +48,7 @@ the only validation in this project is 02 (Rebecchi) and 05b (Moes).
        CIRCULAR, do not quote as independent: 0.375 is exactly ATPM/ATP_yield
        = 9/24. the intercept just reads back the maintenance that was set.
        only the SLOPE (Y_max) is an independent check here.
-       within +/-15%% of 82-85: PASS
+       within +/-15% of 82-85: PASS
 
 [03-6] Maintenance consistency
        model ATP yield            24.00 mol ATP / mol glucose (growth fixed at 0)

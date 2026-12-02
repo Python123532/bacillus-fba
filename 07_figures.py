@@ -1,7 +1,8 @@
-# 07 - figures 1-5
+# 07 - figures 1-6
 # run 01 first (makes fine.json) and 05 first (makes coupling.json).
-# fig 4's 16 rows are typed in by hand from Rebecchi 2018 Table 1, the only
-# place i retyped data instead of loading it.
+# fig 4's 16 rows are typed in by hand from Rebecchi 2018 Table 1, and fig 6's
+# numbers come from the Heyman 2019 text. those are the only places data is
+# typed in instead of loaded.
 # one function per figure, each saves its own png.
 
 import json
@@ -172,8 +173,8 @@ def fig4_validation():
                 label=f"$x_0$ = {x0:.2f}  95% CI [{x0-ci:.2f}, {x0+ci:.2f}]")
     ax.set_xlabel("qO$_2$ at onset (mmol gCDW$^{-1}$ h$^{-1}$)")
     ax.set_ylabel("acetoin fraction, AC / (AC + BD)  (dimensionless)")
-    ax.set_title(f"Fig 4. Observed switch falls inside the window "
-                 f"(pseudo-R$^2$ = {r2:.2f})")
+    ax.set_title(f"Fig 4. Acetoin fraction rises with oxygen uptake\n"
+                 f"Rebecchi 2018, pseudo-R$^2$ = {r2:.2f}")
     ax.set_xlim(0, 11)
     ax.set_ylim(-0.05, 1.05)
     ax.legend(frameon=False, fontsize=8, loc="upper left")
@@ -232,10 +233,37 @@ def fig5_coupling():
     save(fig, "fig5_coupling.png")
 
 
+def fig6_heyman():
+    # Heyman 2019, B. licheniformis shake flasks, oxygen set by fill volume.
+    # same numbers as 02b. BD only has the two ends, the paper calls the drop
+    # between them linear, so that stretch is drawn dashed.
+    otr_bd, bd = [4.0, 16.0], [80.0, 65.0]
+    otr_ac, ac = [4.0, 13.0, 16.0], [2.0, 12.0, 28.0]
+
+    fig, ax = new_fig(7, 4.6)
+    ax.plot(otr_bd, bd, "--", color=BD_C, lw=2)
+    ax.plot(otr_bd, bd, "o", color=BD_C, ms=8, label="2,3-butanediol")
+    ax.plot(otr_ac, ac, "-", color=AC_C, lw=2)
+    ax.plot(otr_ac, ac, "o", color=AC_C, ms=8, label="acetoin")
+    ax.set_xlabel("max oxygen transfer capacity (mmol L$^{-1}$ h$^{-1}$)")
+    ax.set_ylabel("final concentration (g L$^{-1}$)")
+    ax.set_title("Fig 6. More oxygen, less butanediol and more acetoin "
+                 "(Heyman 2019)")
+    ax.set_xlim(2, 18)
+    ax.set_ylim(0, 90)
+    ax.text(2.4, 45, "$\\it{B.\\ licheniformis}$, shake flasks\n"
+            "direction matches the model\n"
+            "gap is at least 4x, model says 1.99x",
+            fontsize=8, color="#444444", va="center")
+    ax.legend(frameon=False, fontsize=8, loc="upper right")
+    save(fig, "fig6_heyman.png")
+
+
 if __name__ == "__main__":
     fig1_envelope()
     fig2_ratio()
     fig3_heatmap()
     fig4_validation()
     fig5_coupling()
+    fig6_heyman()
     print("all figures done")

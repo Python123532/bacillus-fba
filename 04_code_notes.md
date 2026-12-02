@@ -524,7 +524,7 @@ The separation holds at growth floors of 30 and 50 percent and across nitrogen s
 
 # 07_figures.py: code notes
 
-Five figures, one function each, each saving its own png. Run 01 first (it writes fine.json) and 05 first (it writes coupling.json). Figures 1 to 3 read fine.json, figure 4 needs no file, and figure 5 reads coupling.json.
+Six figures, one function each, each saving its own png. Run 01 first (it writes fine.json) and 05 first (it writes coupling.json). Figures 1 to 3 read fine.json, figures 4 and 6 need no file, and figure 5 reads coupling.json.
 
 Setup
 
@@ -594,6 +594,16 @@ Block 12
 The green shaded region is the range of kLa where dissolved oxygen is at or above the root minimum, drawn for the first key after sorting (the smallest X). I shaded the aeration range and not the dissolved oxygen band, because the band covered most of the panel and made everything look safe. Check that the smallest X is the one I mean to call the default. If the default is 2.2e-4 and the three values are 1e5, 1e6 and 1e7 CFU/mL, the smallest is not the default.
 
 The x axis is log because the kLa grid is log-spaced. The right axis top is 15 percent above the largest dissolved oxygen value.
+
+Figure 6
+
+Block 13
+
+fig6_heyman. Added 2026-12-01. The Heyman 2019 numbers from 02b, typed in, butanediol and acetoin in g/L against how much oxygen the flask can supply. Butanediol only has the two end points in the paper, which says the drop between them is linear, so that stretch is drawn dashed to show it is not measured in the middle. The note on the plot says it is B. licheniformis, that the direction matches the model, and that the gap is at least 4x against the model's 1.99x.
+
+Figure 4 title
+
+The title used to say the observed switch falls inside the window. That was the one part of 02 that passed, used as the headline while the stress tests failed, so it now says what the data actually shows, that acetoin fraction rises with oxygen uptake.
 
 # Validation upgrades added 2026-11-30
 

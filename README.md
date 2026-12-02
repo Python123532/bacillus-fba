@@ -17,7 +17,7 @@ python 05_reservoir_coupling.py > 05_reservoir_coupling_output.txt  # ~9 min, wr
 python 05b_external_checks.py  > 05b_external_checks_output.txt     # ~1 min
 python 06_controls.py          > 06_controls_output.txt       # ~4 min
 python 06e_second_model.py     > 06e_second_model_output.txt   # ~6 min, needs the two extra models
-python 07_figures.py                                          # writes fig1..fig5 .png
+python 07_figures.py                                          # writes fig1..fig6 .png
 ```
 
 On Windows use Command Prompt, not PowerShell. PowerShell writes its output in
@@ -109,8 +109,8 @@ than buried. Details in `04_code_notes.md`.
   little. The products are not optional, they are impossible until growth is
   given up. Every capacity number in here is quoted at a 50% growth floor.
 - 03 checks the model against numbers it was built from, so it is really
-  self-consistency rather than a test against the outside world. The only real
-  outside tests here are 02 and 05b.
+  self-consistency rather than a test against the outside world. The real outside
+  tests here are 02, 02b and 05b.
 - 03-5's intercept (0.375) is just the maintenance cost divided by the ATP
   yield, 9/24, so that part reads back a number that was set by hand. Only the
   slope is independent. The 8 point checks are closer to 6.

@@ -234,7 +234,8 @@ print("=" * 70)
 print("POINT CHECKS vs published B. subtilis numbers")
 print("these are VERIFICATION, not validation. they ask whether the model")
 print("reproduces numbers the model (or its curators) were built against.")
-print("the only validation in this project is 02 (Rebecchi) and 05b (Moes).")
+print("the outside tests in this project are 02 (Rebecchi), 02b (Heyman)")
+print("and 05b (Moes).")
 print("=" * 70)
 
 from cobra import Reaction, Metabolite
@@ -261,7 +262,7 @@ print("[03-4] Tannler batch point, glucose 8.71 / O2 18")
 print("       growth   model %.3f /h        | iYO844 published 0.61 | in vivo 0.67 +/- 0.02" % mu_4)
 print("       acetate  model %.3f mmol/gDW/h | iYO844 published 5.53 | in vivo 4.28 +/- 0.29" % ac_4)
 print("       vs in vivo: growth %+.0f%%, acetate %+.0f%%" % (100*(mu_4-0.67)/0.67, 100*(ac_4-4.28)/4.28))
-print("       reproduces published iYO844 growth within 10%%:", "PASS" if ok4 else "FAIL")
+print("       reproduces published iYO844 growth within 10%:", "PASS" if ok4 else "FAIL")
 point_results.append(("03-4 Tannler batch point", ok4))
 
 # 03-5 maximum biomass yield (Pirt line)
@@ -292,7 +293,7 @@ print("       maintenance from intercept %.3f mmol glc/gDW/h | Sauer 0.45, Tannl
 print("       CIRCULAR, do not quote as independent: %.3f is exactly ATPM/ATP_yield" % intercept)
 print("       = 9/24. the intercept just reads back the maintenance that was set.")
 print("       only the SLOPE (Y_max) is an independent check here.")
-print("       within +/-15%% of 82-85:", "PASS" if ok5 else "FAIL")
+print("       within +/-15% of 82-85:", "PASS" if ok5 else "FAIL")
 point_results.append(("03-5 Y_max Pirt line", ok5))
 
 # 03-6 maintenance consistency
@@ -388,6 +389,8 @@ point_results.append(("03-8 biomass MW = 1 g/mmol", ok8))
 # 03-9 GPR check for the modelled pathway
 # pre-reg: the three reactions carrying the acetoin / butanediol route
 # should map to alsS (BSU36010), alsD (BSU36000) and bdhA/ydjL (BSU06240).
+# alsS and alsD from Renna 1993 J Bacteriol 175:3863, bdhA from Nicholson
+# 2008 Appl Environ Microbiol 74:6832.
 # pass = all three locus tags appear in the right GPR.
 m, med = fresh()
 want = {"ACLS": "BSU36010", "ACLDC": "BSU36000", "BTDD_RR": "BSU06240"}

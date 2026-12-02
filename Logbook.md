@@ -42,8 +42,9 @@ Entry written 2026-11-30.
 Label DESIGN CHOICE
 
 03 asks whether the model reproduces numbers it or its curators built it from. That
-is self-consistency, not a test against the real world. The only real outside tests
-in the project are 02 (Rebecchi) and 05b (Moes), both using data the model never saw.
+is self-consistency, not a test against the real world. The real outside tests in
+the project are 02 (Rebecchi), 02b (Heyman) and 05b (Moes), all using data the model
+never saw. 02b was added on 2026-12-01.
 
 ---
 
