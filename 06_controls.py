@@ -6,7 +6,7 @@
 #   B  ATPM sensitivity  is the low-carbon conflict just maintenance cost?
 #   C  growth floor      30 / 50 / 70 / 90 %
 #   D  medium            NH4 bound 2.5 / 5 / 10
-#   E  second model      iBsu1147, couldn't get a copy, see the E block
+#   E  second model      lives in its own script, 06e_second_model.py
 #
 # model is loaded once. every control saves the bounds + objective and puts
 # them back after, same as 01. everything prints to stdout, so redirect to
@@ -126,6 +126,12 @@ print("=" * 62)
 print("CONTROL A  ATP objective instead of biomass")
 print("=" * 62)
 print("  tests whether the 2x separation needs a growth objective at all")
+print("  JUSTIFICATION Schuetz, Kuepfer & Sauer 2007, Mol Syst Biol 3:119.")
+print("  across 11 objectives in E. coli no single one fit every condition.")
+print("  nutrient-scarce chemostat conditions were best fit by maximising ATP")
+print("  or biomass yield, unlimited batch growth by nonlinear ATP-yield-per-")
+print("  flux. a nutrient-poor reservoir resembles the nutrient-scarce case,")
+print("  so both biomass and ATP objectives are defensible and both get reported.")
 print("  NOTE ATPM ships fixed at (9, 9). the upper bound is freed to 1000")
 print("  here, otherwise 'maximise ATPM' returns 9 everywhere and the")
 print("  control is vacuous. biomass is left free, so the cell need not grow.")
@@ -144,6 +150,10 @@ print("=" * 62)
 print("CONTROL C  growth floor 30 / 50 / 70 / 90 %")
 print("=" * 62)
 print("  tests whether the separation depends on where the growth floor sits")
+print("  POST HOC pass rule, NOT pre-registered: separation within +/-10% of")
+print("  2.00, i.e. 1.80 to 2.20. this band was written down AFTER the 70% and")
+print("  90% numbers were already known, so it is a stated criterion and not a")
+print("  prediction. by it, 30% and 50% pass and 70% and 90% fail.")
 for frac in [0.3, 0.5, 0.7, 0.9]:
     restore()
     report(f"growth floor {int(frac*100)}%", sweep(biomass, frac, base_medium))
@@ -162,7 +172,6 @@ for nh4 in [2.5, 5.0, 10.0]:
     report(f"NH4 bound {nh4}", sweep(biomass, 0.5, med))
 restore()
 
-# ------------------------------------------------------------
 # control B - is the low-carbon conflict just maintenance cost?
 # redoes the 05 step 6 logic at glucose 1-3 with ATPM lower bound 9, 4.5, 0.
 # i rewrote the 05 pieces here instead of importing them because 05 runs its
@@ -194,7 +203,7 @@ def fba_at(ceiling, glucose, atpm_lb):
     md["EX_glc__D_e"] = glucose
     md["EX_o2_e"] = ceiling
     model.medium = md
-    atpm.lower_bound = atpm_lb
+    atpm.bounds = (atpm_lb, atpm_lb)   # maintenance can't be skipped, so fix it
 
     model.objective = biomass
     s = model.optimize()
@@ -227,7 +236,7 @@ def calibrate(glucose, atpm_lb):
     md["EX_glc__D_e"] = glucose
     md["EX_o2_e"] = 1000.0
     model.medium = md
-    atpm.lower_bound = atpm_lb
+    atpm.bounds = (atpm_lb, atpm_lb)   # maintenance can't be skipped, so fix it
     model.objective = biomass
     s = model.optimize()
     mu = s.objective_value if s.status == "optimal" else 0.0
@@ -324,12 +333,23 @@ print("CONTROL B  ATPM sensitivity at low carbon")
 print("=" * 62)
 print("  05 STEP 6 found every q_max conflicting below glucose 5. is that")
 print("  just the maintenance cost, which the cell cannot pay on little O2?")
-print("  ATPM lower bound 9 (shipped), 4.5, 0.  q_max 10.02, X 2.2e-4,")
+print("  ATPM fixed at each level.  q_max 10.02, X 2.2e-4,")
 print("  threshold 3 mg/L.")
 print("")
 print("  glucose   ATPM_lb   c_min    max BD    BD kept   conflict?")
+# ATPM levels come from data, not round numbers.
+# 03-6 converts Tannler 2008's measured maintenance (0.39 +/- 0.08 mmol
+# glucose/gDW/h) through the model's own ATP yield of 24 mol ATP/mol glucose,
+# giving 7.44 to 11.28 mmol ATP/gDW/h. the shipped 9.0 sits inside that CI.
+# 2.90 is the lower CI scaled by 0.39 for 30 C -> 20 C (Tijhuis 1993,
+# Arrhenius Ea ~69 kJ/mol), because a reservoir is far colder than a fermenter.
+# 0 is a bound, not a measurement.
+ATPM_LEVELS = [11.28, 9.0, 7.44, 2.90, 0.0]
+print("  levels: 11.28 and 7.44 = Tannler 95% CI via 03-6; 9.0 = shipped;")
+print("          2.90 = lower CI x 0.39 for 30C->20C (Tijhuis 1993); 0 = bound")
+print("")
 for g in [1.0, 2.0, 3.0]:
-    for lb_atpm in [9.0, 4.5, 0.0]:
+    for lb_atpm in ATPM_LEVELS:
         U, c_min, worst = calibrate(g, lb_atpm)
         if worst >= 1e-6:
             print(f"  {g:7.1f}   {lb_atpm:7.1f}   uptake rule failed "
@@ -347,21 +367,10 @@ print("  10.02, which was 63.1% / 53.1% / 54.1% for glucose 1 / 2 / 3")
 # control E
 print("")
 print("=" * 62)
-print("CONTROL E  second model (iBsu1147)")
+print("CONTROL E  second model")
 print("=" * 62)
-try:
-    alt = cobra.io.load_json_model("models2/iBsu1147.json")
-    print("  found a local copy, reactions:", len(alt.reactions))
-    print("  IDs still need checking before any sweep is run on it")
-except Exception as exc:
-    print("  NOT RUN. no copy of iBsu1147 is available here.")
-    print("  - not in BiGG (BiGG holds exactly one Bacillus model, iYO844)")
-    print("  - published as supplementary material to Kocabas et al. 2017,")
-    print("    Biochem Eng J 127, which is not open access")
-    print("  - the GitHub repos that reference it (tibbdc/ecBSU1) ship")
-    print("    derived CSVs and kcat tables, not the model itself")
-    print("  this is the strongest available control and it stays open.")
-    print("  reason:", type(exc).__name__)
+print("  run separately in 06e_second_model.py, output in")
+print("  06e_second_model_output.txt. failed in both other models.")
 
 print("")
 print("=" * 62)

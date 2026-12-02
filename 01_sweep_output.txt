@@ -1,0 +1,3 @@
+2,3-BD  C:O* = 2.298 +/- 0.093  n=18
+acetoin C:O* = 1.157 +/- 0.079  n=14
+separation   = 1.986x   (analytical prediction 2.000)

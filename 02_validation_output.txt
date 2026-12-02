@@ -1,0 +1,80 @@
+observed crossover x0 = 7.76  95% CI [6.16, 9.37]
+steepness k = 0.43   pseudo-R^2 = 0.618
+model predicted window: 4.25 -> 8.50
+inside window? YES
+
+======================================================================
+STATISTICS UPGRADES
+======================================================================
+
+[02-1] Chance-coverage null
+       tested qO2 range            0.4 to 9.8
+       window 4.25-8.50 covers     45% of that range on a linear axis
+                                   22% on a log axis
+       so a crossover placed at random lands inside about 45% of the time.
+       landing inside is therefore WEAK evidence on its own.
+       sharper test, point prediction = geometric midpoint sqrt(4.25 x 8.50) = 6.01
+       observed x0 7.76, off the point prediction by +1.75 (29%)
+       point prediction inside the 95% CI of x0: NO
+
+[02-2] Bootstrap on x0, 2000 resamples
+       converged            1999 of 2000
+       bootstrap median     7.71
+       bootstrap 95% CI     [5.41, 14.19]
+       curve_fit 95% CI     [6.16, 9.37]
+       bootstrap CI is WIDER than the curve_fit CI
+       still inside the model window: YES
+
+[02-3] Leave-one-out, 16 refits
+       x0 range             5.62 to 8.96
+       most influential run SM-V5, moves x0 to 5.62
+       dropping SM-10 moves x0 to 8.96, OUTSIDE the window
+       result depends on single runs: YES
+
+[02-4] Model comparison by AIC
+       constant   RSS 1.1809   AIC  -39.70   dAIC 13.83
+       linear     RSS 0.4392   AIC  -53.53   dAIC  0.00
+       logistic   RSS 0.4514   AIC  -53.09   dAIC  0.44
+       logistic beats constant by dAIC 13.39
+       logistic beats linear by dAIC -0.44
+       what this supports: acetoin fraction DEPENDS on qO2 (logistic and
+       linear both crush the constant). what it does NOT support: that the
+       dependence is a sharp SWITCH. logistic vs linear is a tie, so these
+       16 runs cannot tell a switch from a straight line.
+
+[02-5] Which qO2 column is used
+       column      x0      95% CI            inside window?
+       onset        7.76  [ 6.16,  9.37]   YES
+       end          3.82  [ 3.70,  3.93]   NO
+       midpoint     5.64  [ 4.96,  6.32]   YES
+       verdict is the same for every column: NO, IT FLIPS
+
+[02-6] RQ prediction, independent observable
+       qO2    RQ(growth-max)   RQ(BD-max at 50% growth)
+       1.40           1.21          10.39
+       2.00           1.17           8.81
+       3.00           1.14           6.00
+       4.25           1.12           4.37
+       6.00           1.11           4.42
+       7.90           1.10           4.54
+       Rebecchi report RQ 1.8-2.5 over qO2 1.4-7.9
+       model RQ enters 1.8-2.5 in either column: NO
+       RQ falls with qO2, growth-max column: YES
+       RQ falls with qO2, BD-max column: NO, it ticks back up
+       PRE-REGISTERED RESULT: FAIL. neither column reproduces the band.
+
+       POST HOC, label it as such: the observed 1.8-2.5 sits BETWEEN
+       growth-max (~1.1) and BD-max (4.4-10.4). real cells are running
+       a mixed strategy, neither pure growth nor pure product. that is
+       a reading of the gap, not a prediction the model made.
+       caveats: different species, rich medium vs glucose minimal.
+
+[02-7] What this dataset can and cannot test
+       Rebecchi Table 1 columns: N, Q_G, kLa, OTR, qO2, RQ, dissolved CO2,
+       BD, acetoin, glycerol, ethanol, CDW.  There is NO per-run glucose uptake.
+       So this dataset tests the OXYGEN axis at an assumed carbon supply.
+       It does NOT test the C:O ratio itself, which is the actual claim.
+       Further gaps: B. licheniformis not B. subtilis; rich medium
+       (beef extract 10 g/L, peptone 10 g/L, glucose 40 g/L) at 30 C,
+       against the model's glucose minimal medium.
+======================================================================

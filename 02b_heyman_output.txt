@@ -1,0 +1,38 @@
+HEYMAN 2019 EXTERNAL CHECK
+B. licheniformis DSM 8785, shake flask, oxygen set by filling volume
+
+  OTRmax mmol/L/h |   BD g/L | acetoin g/L
+      4.0         |   80.0 |     2.0
+     13.0         |      . |    12.0
+     16.0         |   65.0 |    28.0
+
+02b-1  direction of each product against oxygen
+  rule: butanediol must fall as oxygen rises, acetoin must rise.
+  observed: BD 80 -> 65 g/L, acetoin 2 -> 28 g/L over OTRmax 4 to 16
+  model: BD C:O* 2.298 vs acetoin 1.157. BD wants the higher
+         carbon to oxygen ratio, so BD peaks at less oxygen than acetoin.
+  VERDICT: PASS, model and data agree on which product each oxygen level favours.
+
+02b-2  size of the separation
+  rule: the observed separation must land inside 1.80 to 2.20, the band
+        used in 06-C and 06-E.
+  BD falls across the whole tested range, so its best oxygen is at or
+  below 4. acetoin climbs across the whole range, so its best oxygen is
+  at or above 16. the separation is therefore AT LEAST 16/4.
+  observed: separation >= 4.00x
+  model:    separation  = 1.986x
+  VERDICT: FAIL. the model puts the two optima 1.99x apart,
+           the data put them at least 4x apart. the model under-predicts the gap.
+
+WHAT THIS CHECK CANNOT DO
+  B. licheniformis, not B. subtilis. the model is a B. subtilis 168
+    reconstruction, so this is a cross species comparison, same weakness
+    the Rebecchi check has.
+  OTRmax is how much oxygen the flask can deliver, not how much a cell
+    takes up. the model axis is uptake per gram of cells.
+  Heyman report end of batch concentrations in g/L. the model reports
+    fluxes. only the direction and the ratio survive that gap.
+  neither optimum sits inside their tested window, so 4x is a floor on
+    the separation and not a measurement of it. the real figure could be
+    much larger. it cannot be smaller.
+  glucose supply is not matched between the two.

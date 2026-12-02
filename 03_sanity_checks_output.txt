@@ -13,7 +13,7 @@ Model: iYO844 | biomass: BIOMASS_BS_10 | exchanges: 229
       protons-only max ATP         = 0.00e+00      (must be 0)
       min EX_h_e, glc 6, O2 0      = 7.902      (must be >= 0, negative = import)
       min EX_h_e, glc + H+ only    = 7.902      (must be >= 0)
-      open uptakes in the glc 6 test: EX___iYO844__ca2_e, EX_co2_e, EX___iYO844__fe3_e, EX_glc__D_e, EX_h2o_e, EX_k_e, EX___iYO844__mg2_e, EX___iYO844__na1_e, EX_nh4_e, EX_pi_e, EX_so4_e
+      open uptakes in the glc 6 test: EX_fe3_e, EX_glc__D_e, EX_ca2_e, EX_so4_e, EX_co2_e, EX_h2o_e, EX_k_e, EX_mg2_e, EX_na1_e, EX_nh4_e, EX_pi_e
       note: EX_h_e bounds in file are (-999999.0, 999999.0) (open), but no pathway can use imported protons
       O2 sweep at glucose 6 (growth /h), protons open | closed:
       O2 20: 0.501 | 0.501
@@ -23,5 +23,75 @@ Model: iYO844 | biomass: BIOMASS_BS_10 | exchanges: 229
       O2  1: 0.056 | 0.056
       O2  0: 0.000 | 0.000
 [3d] O2 sweep, protons open vs closed: PASS
-      max |open - closed| = 4.44e-15 /h   (must be < 1e-6, solver tolerance)
+      max |open - closed| = 1.64e-13 /h   (must be < 1e-6, solver tolerance)
       growth at O2 0, open = 0.00e+00 /h   (must be 0)
+
+======================================================================
+POINT CHECKS vs published B. subtilis numbers
+these are VERIFICATION, not validation. they ask whether the model
+reproduces numbers the model (or its curators) were built against.
+the only validation in this project is 02 (Rebecchi) and 05b (Moes).
+======================================================================
+
+[03-4] Tannler batch point, glucose 8.71 / O2 18
+       growth   model 0.609 /h        | iYO844 published 0.61 | in vivo 0.67 +/- 0.02
+       acetate  model 5.539 mmol/gDW/h | iYO844 published 5.53 | in vivo 4.28 +/- 0.29
+       vs in vivo: growth -9%, acetate +29%
+       reproduces published iYO844 growth within 10%%: PASS
+
+[03-5] Maximum biomass yield, Pirt line over glucose 1-6
+       q_glc = 11.2320*mu + 0.3750   (slope = 1/Y_max, intercept = maintenance)
+       Y_max fitted      89.0 g CDW/mol glucose | Sauer 1996: 82-85
+       single-point Y    83.5 g/mol at glucose 6 (lower, maintenance included)
+       maintenance from intercept 0.375 mmol glc/gDW/h | Sauer 0.45, Tannler 0.39 +/- 0.08
+       CIRCULAR, do not quote as independent: 0.375 is exactly ATPM/ATP_yield
+       = 9/24. the intercept just reads back the maintenance that was set.
+       only the SLOPE (Y_max) is an independent check here.
+       within +/-15%% of 82-85: PASS
+
+[03-6] Maintenance consistency
+       model ATP yield            24.00 mol ATP / mol glucose (growth fixed at 0)
+       Tannler m_s 0.39 +/- 0.08  -> ATPM 7.44 to 11.28 mmol/gDW/h
+       Sauer   m_s 0.45           -> ATPM 10.80
+       shipped ATPM = 9.0 inside the Tannler CI: PASS
+
+[03-7] Energy-generating cycles, all uptakes closed
+       max ATP from nothing   0.000e+00  (must be <= 1e-6)
+       max NADH from nothing  0.000e+00  (must be <= 1e-6)
+       no energy-generating cycle: PASS
+
+[03-8] Biomass molecular weight
+       net mass consumed = 1042.9 g/mol  (must be 1000 +/- 5%)
+       that is 1.0429 g/mmol, off by +4.3%
+       biomass weighs 1 g/mmol: PASS
+
+[03-9] Gene-protein-reaction check for the modelled pathway
+       ACLS      alsS       expect BSU36010  rule: (BSU28310 and BSU28300) or BSU36010  ok
+       ACLDC     alsD       expect BSU36000  rule: BSU36000  ok
+       BTDD_RR   bdhA/ydjL  expect BSU06240  rule: BSU06240  ok
+       all three pathway genes map correctly: PASS
+
+[03-10] Modelled pathway present in GB03  (recorded lookup, 2026-11-30)
+        assembly GCF_000508125.2, B. velezensis GB03, complete genome
+        alsS   V753_RS16700   acetolactate synthase AlsS
+        budA   V753_RS16695   acetolactate decarboxylase (alsD homolog)
+        bdhA   V753_RS03215   2,3-butanediol dehydrogenase (by product name)
+        alsR   V753_RS16705   acetoin biosynthesis transcriptional regulator
+        all four present: PASS
+        NOTE alsD is annotated as budA in GB03, and the butanediol
+        dehydrogenase has no gene symbol, it was found by product name.
+        This says the PATHWAY IS PRESENT. It does NOT say GB03 behaves
+        like strain 168, which is what iYO844 actually models.
+
+======================================================================
+VALIDATION LEDGER, point checks
+  03-4 Tannler batch point           PASS
+  03-5 Y_max Pirt line               PASS
+  03-6 maintenance consistency       PASS
+  03-7 no energy-generating cycle    PASS
+  03-8 biomass MW = 1 g/mmol         PASS
+  03-9 pathway GPRs                  PASS
+  03-10 pathway present in GB03      PASS
+  7 of 7 passed
+  ATPM range implied by Tannler for control 06-B: (7.44, 11.28)
+======================================================================

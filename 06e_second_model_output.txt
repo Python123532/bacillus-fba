@@ -1,0 +1,34 @@
+================================================================
+iBsu1147   1742 reactions, 1147 genes
+  rows dropped: {'bd_hi': 0, 'bd_lo': 15, 'bd_zero': 0, 'ac_hi': 0, 'ac_lo': 0, 'ac_zero': 0}
+  2,3-BD  C:O* = 2.934 +/- 0.928  n=3/18
+  acetoin C:O* = 2.460 +/- 0.512  n=18/18
+  separation = 1.193x   FAIL against the 1.80-2.20 rule
+================================================================
+iBB1018   1580 reactions, 1020 genes
+  rows dropped: {'bd_hi': 0, 'bd_lo': 0, 'bd_zero': 0, 'ac_hi': 0, 'ac_lo': 0, 'ac_zero': 18}
+  2,3-BD  C:O* = 4.388 +/- 1.615  n=18/18
+  acetoin C:O* = no usable value
+  separation = cannot be computed.  FAIL by default, the control cannot be run in this model
+
+================================================================
+DIAGNOSIS
+
+iBsu1147, pushing the oxygen grid down to 0.02 to look for the peak
+  glc  5.0: best BD  4.900 at O2 0.42
+  glc 10.0: best BD 10.010 at O2 0.02  STILL ON THE FLOOR
+  glc 15.0: best BD 15.464 at O2 0.02  STILL ON THE FLOOR
+  butanediol keeps climbing as oxygen falls. there is no hump, so no
+  optimal ratio exists to compare against iYO844's.
+
+iBB1018, why no acetoin comes out
+  ACLS           h_c + 2.0 pyr_c --> alac__S_c + co2_c   bounds (0.0, 1000.0)
+  ACLDC          alac__S_c + h_c --> actn___R_c + co2_c   bounds (0.0, 1000.0)
+  ACTNabc        actn___R_e + atp_c + h2o_c --> actn___R_c + adp_c + h_c + pi_c   bounds (0.0, 1000.0)
+  EX_actn__R_e   actn___R_e -->    bounds (0.0, 1000.0)
+  the pathway to acetoin is there and it can be made inside the cell.
+  the only reaction crossing the membrane, ACTNabc, runs inwards only,
+  so acetoin can never get out. that is a gap in the reconstruction,
+  not biology.
+
+iYO844 for comparison: BD 2.298, acetoin 1.157, separation 1.986x

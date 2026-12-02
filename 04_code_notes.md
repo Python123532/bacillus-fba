@@ -1,5 +1,8 @@
 # Code notes
 
+Block by block walkthrough of every script, in run order, saying what each piece
+does and why it is written that way.
+
 # 01_sweep_fine.py: code notes
 
 ## Imports
@@ -513,11 +516,11 @@ Control E, second model
 
 Block 14
 
-Tries to load models2/iBsu1147.json and says why it's missing if it isn't there. It's not in BiGG, which holds exactly one Bacillus model. It was published as supplementary material to Kocabas et al. 2017, Biochem Eng J 127, which isn't open access. The GitHub repos that reference it ship derived CSVs and kcat tables, not the model. This is still the strongest control available and it's still open.
+Just points at 06e_second_model.py, where control E actually runs. It got its own script because it needs two extra model files and takes about six minutes.
 
 What the controls say overall
 
-The separation holds at growth floors of 30 and 50 percent and across nitrogen supply, but it doesn't survive an ATP objective and it drifts above a 70 percent floor. The low-carbon conflict in 05 survives removing maintenance cost entirely. The one control that would test the model itself hasn't been run.
+The separation holds at growth floors of 30 and 50 percent and across nitrogen supply, but it doesn't survive an ATP objective and it drifts above a 70 percent floor. The low-carbon conflict in 05 survives removing maintenance cost entirely. The control that tests the model itself, 06e, fails in both other models, so the 2x separation is a result in iYO844 and not a general one.
 
 # 07_figures.py: code notes
 
@@ -591,3 +594,115 @@ Block 12
 The green shaded region is the range of kLa where dissolved oxygen is at or above the root minimum, drawn for the first key after sorting (the smallest X). I shaded the aeration range and not the dissolved oxygen band, because the band covered most of the panel and made everything look safe. Check that the smallest X is the one I mean to call the default. If the default is 2.2e-4 and the three values are 1e5, 1e6 and 1e7 CFU/mL, the smallest is not the default.
 
 The x axis is log because the kLa grid is log-spaced. The right axis top is 15 percent above the largest dissolved oxygen value.
+
+# Validation upgrades added 2026-11-30
+
+Most of the checks below are pre-registered, meaning the predicted number and the pass rule were written before the run. Two are not: the growth floor band in 06-C and the mixed strategy reading of the 02-6 RQ gap were both written after the numbers were known, and are labelled POST HOC in the script output. Logbook.md says which is which for every check. Failures are printed alongside the passes.
+
+03_sanity_checks.py, point checks
+
+Block 03-4
+
+Tannler batch point. Fixes glucose 8.71 and O2 18 and reads growth and acetate. Blazquez 2023 Table 1 says iYO844 gives 0.61 /h and 5.53 mmol/gDW/h there, against in vivo 0.67 +/- 0.02 and 4.28 +/- 0.29. We get 0.609 and 5.539, so the model is reproduced. Quote the in vivo error honestly, minus 9% on growth and plus 29% on acetate.
+
+Block 03-5
+
+Maximum biomass yield by Pirt line. One low-glucose point reads low because maintenance eats into it, so q_glc is fitted against mu across glucose 1 to 6. Slope is 1/Y_max, intercept is maintenance. Fitted Y_max 89.0 g CDW/mol against Sauer's 82-85, and the intercept lands at 0.375 mmol glc/gDW/h against Tannler's 0.39 +/- 0.08.
+
+Block 03-6
+
+Maintenance consistency, and the one that feeds 06. Maximises ATPM with growth fixed at zero to get the model's ATP yield, 24 mol ATP per mol glucose. Tannler's measured 0.39 +/- 0.08 mmol glucose/gDW/h converts to 7.44 to 11.28 mmol ATP/gDW/h. The shipped ATPM of 9.0 sits inside that, so ATPM = 9 is data-anchored rather than arbitrary. 06-B's levels come straight from this.
+
+Block 03-7
+
+Energy-generating cycles. Closes every uptake and asks for ATP, then separately for NADH, from nothing. Both come back exactly 0. Fritzemeier 2017 found these loops in over 85% of uncurated models, so this is worth showing.
+
+Block 03-8
+
+Biomass molecular weight. Chan 2017 says the reaction must consume 1 g per mmol. Ours is 1042.9 g/mol, off by 4.3%. This has to be the NET sum over all metabolites. A first version summed only reactants and read 55,762 g/mol, because the growth-associated maintenance pair carries a coefficient of 105 and atp weighs 503 g/mol. That version wrongly failed the model.
+
+Block 03-9
+
+Gene-protein-reaction check in iYO844. ACLS maps to BSU36010 (alsS), ACLDC to BSU36000 (alsD), BTDD_RR to BSU06240 (ydjL/bdhA). All three match the literature.
+
+Block 03-10
+
+Same pathway, but in GB03. A recorded lookup against NCBI Datasets for assembly GCF_000508125.2, B. velezensis strain GB03, complete genome. alsS is V753_RS16700, acetolactate decarboxylase is V753_RS16695 annotated as budA rather than alsD, 2,3-butanediol dehydrogenase is V753_RS03215 with no gene symbol, alsR is V753_RS16705. Recorded rather than queried live so the script still runs offline. This says the pathway is present in GB03. It does not say GB03 behaves like strain 168, which is what iYO844 actually models.
+
+02_validation_fit.py, statistics upgrades
+
+Block 02-1
+
+Chance-coverage null, and the one to volunteer before a judge finds it. The window 4.25 to 8.50 covers 45% of the tested qO2 range on a linear axis and 22% on a log axis, so a crossover dropped at random lands inside it about 45% of the time. Landing inside is weak evidence by itself. The sharper test is a point prediction, the geometric midpoint of the two optima at 6.01. Observed x0 is 7.76, off by 29%, and 6.01 falls outside the 95% CI. That is a FAIL and it belongs on the poster.
+
+Block 02-2
+
+Bootstrap on x0, 2000 resamples. Median 7.71, 95% CI 5.41 to 14.19, against curve_fit's 6.16 to 9.37. The bootstrap interval is much wider and its upper end is well outside the window. If asked which interval to trust, the bootstrap one, because it does not assume the fit is locally linear.
+
+Block 02-3
+
+Leave-one-out, 16 refits. x0 ranges 5.62 to 8.96. Dropping SM-V5 pulls it to 5.62 and dropping SM-10 pushes it to 8.96, which is outside the window. So the verdict does depend on single runs.
+
+Block 02-4
+
+Model comparison by AIC against a constant and a straight line. The logistic beats the constant by 13.4, which is decisive, so there is a real trend. But the straight line beats the logistic by 0.44, so these 16 runs cannot tell a sharp switch from a gradual slope. Say "a trend consistent with a switch", not "a switch".
+
+Block 02-5
+
+Which qO2 column gets used. Rebecchi report an onset and an end value. Onset gives 7.76 and midpoint 5.64, both inside the window; the end column gives 3.82, outside. The verdict flips with the column, so state which one is used and why.
+
+Block 02-6
+
+RQ, a second observable from data already transcribed. The model predicts RQ of 1.10 to 1.21 under a growth objective and 4.4 to 10.4 under a butanediol objective. Rebecchi report 1.8 to 2.5 over the same qO2 band. The model never enters that band and RQ does not fall with qO2 as expected. FAIL. Different species and a rich medium against glucose minimal, so it was always a directional check, but it failed in both direction and magnitude.
+
+Block 02-7
+
+What this dataset can and cannot test. Rebecchi Table 1 has no per-run glucose uptake, so it tests the oxygen axis at an assumed carbon supply and not the C:O ratio, which is the actual claim. Also B. licheniformis rather than B. subtilis, and a rich medium at 30 C.
+
+01b_robustness.py
+
+Block 01b-1
+
+Flux variability under a growth objective. At maximum growth the minimum flux of both products is 0 while the maximum at a 50% growth floor is 9.34 for butanediol and 8.94 for acetoin. So the model can make them and is never required to. This is the capacity caveat with numbers behind it. A first version set the product as the objective at fraction_of_optimum 1.0, which pins minimum to maximum and tests nothing.
+
+Block 01b-2
+
+Loopless check. Re-solves both optima with loopless FBA. Values match the ordinary solve to 1e-14, so no thermodynamically infeasible internal cycle is inflating the result.
+
+Block 01b-3
+
+Reduced costs of the uptake bounds, and a negative result. Edwards 2001 puts the line of optimality where the glucose to O2 dual ratio changes. Here the ratio is a flat 0.4444 from O2 1 through 12, including both optima, and only moves at O2 16 before O2 stops binding at 20. So the C:O* ridge does not sit on a phase boundary and the line-of-optimality framing is not available. Report it rather than reaching for the citation. Note the dual that matters for a bounded uptake is the reduced cost of the exchange, not the metabolite shadow price, which is constant and says nothing.
+
+05b_external_checks.py
+
+Block 05b-1
+
+Parameter provenance table. One row per parameter with the value used, the literature range, the source, and a status. The statuses that matter: root DO threshold is contested, which is why it is swept 2 to 5; X is a scenario value; ATPM is data-anchored by 03-6; temperature is not modelled at all.
+
+Block 05b-2
+
+The Moes point check, the only external test available for the coupling, and it fails. Moes 1985 grew B. subtilis and saw the product flip at 80 to 90 ppb dissolved O2. Pre-registered pass rule, chosen before running, was within a factor of 3. The model switches at 458 ppb, a factor of 5.09 out. FAIL.
+
+The same numbers give H2 a literature anchor worth stating carefully. The bacterial switch sits near 0.09 mg/L and root thresholds are 2 to 4 mg/L, so in a reservoir aerated for roots the free-floating cells are far on the aerobic side and butanediol would need low-oxygen microsites such as root biofilms. That is an inference across two literatures, not a result.
+
+06_controls.py, updated levels
+
+Block 06-A note
+
+The objective swap now carries a reason. Schuetz, Kuepfer and Sauer 2007 tested 11 objectives in E. coli and no single one fit every condition; nutrient-scarce chemostats were best fit by maximising ATP or biomass yield. A nutrient-poor reservoir resembles that case, so both objectives are defensible and both get reported.
+
+Block 06-B levels
+
+The ATPM levels are no longer round numbers. They are 11.28 and 7.44, the Tannler 95% CI converted through 03-6; 9.0 as shipped; 2.90, the lower CI scaled by 0.39 for 30 C down to 20 C using the Arrhenius activation energy in Tijhuis 1993, because a reservoir is far colder than a fermenter; and 0 as a bound. ATPM is fixed at each level rather than given a range, since maintenance is an obligatory drain, and because ATPM ships fixed at (9, 9) a lower bound above 9 would be rejected outright.
+
+Result. The conflict holds in all 15 glucose by ATPM combinations, including both CI bounds and the cold-reservoir level. At ATPM 9 the numbers reproduce 05 STEP 6 exactly at 63.1, 53.1 and 54.1 per cent, which is the check that the reimplementation is faithful.
+
+Validation ledger, short version
+
+PASS: 03-4 through 03-10, seven of seven. 01b-1 capacity. 01b-2 loopless. 06-B conflict survives every data-anchored maintenance level.
+
+FAIL: 02-1 point prediction outside the CI. 02-6 RQ never enters the reported band. 05b-2 Moes switch out by a factor of 5.09.
+
+FRAGILE: 02-3 single runs move x0 outside the window. 02-4 a straight line fits as well as a switch. 02-5 the verdict flips with the qO2 column.
+
+NEGATIVE: 01b-3 the ridge is not on a phase boundary.

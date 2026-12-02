@@ -1,0 +1,425 @@
+parameters:
+  Cstar 0.25  Ks_bacteria 0.003  q_max 10.02  X 0.00022
+  r_root_max 0.3  Ks_root 0.05  root_DO_needed 3.0 mg/L
+
+STEP 1: fixed qO2
+  C after 10 h (solver): 0.24989
+  C at steady state (by hand): 0.24989
+  they match :)
+
+STEP 2: FBA response
+  DO mg/L   ceiling   actually used   growth    BD      acetoin
+    0.032     2.505           2.505   0.1654   9.080    3.706
+    0.160     6.262           6.262   0.2909   9.156    7.621
+    0.640     8.713           8.713   0.3728   8.879    8.919
+    1.600     9.453           9.453   0.3975   8.756    8.847
+    3.200     9.728           9.728   0.4067   8.709    8.805
+    4.992     9.831           9.831   0.4101   8.692    8.789
+    6.400     9.872           9.872   0.4115   8.685    8.783
+    8.000     9.901           9.901   0.4125   8.680    8.779
+
+STEP 3: roots + aeration sweep
+
+  calibrating the uptake rule...
+  at glucose 10.0: U = 17.041, c_min = 0.00,  worst rule error = 4.285e-08  -> rule holds? True
+
+------ X = 0.00022 gDW/L ------
+  kLa 0.001 DO  0.001 mg/L  ceil   0.12  used   0.12  BD  3.57  AC  1.24  roots False
+  kLa 0.00128 DO  0.002 mg/L  ceil   0.16  used   0.16  BD  3.66  AC  1.27  roots False
+  kLa 0.001638 DO  0.002 mg/L  ceil   0.20  used   0.20  BD  3.79  AC  1.32  roots False
+  kLa 0.002097 DO  0.003 mg/L  ceil   0.25  used   0.25  BD  3.94  AC  1.37  roots False
+  kLa 0.002684 DO  0.003 mg/L  ceil   0.32  used   0.32  BD  4.14  AC  1.44  roots False
+  kLa 0.003436 DO  0.004 mg/L  ceil   0.41  used   0.41  BD  4.39  AC  1.52  roots False
+  kLa 0.004398 DO  0.005 mg/L  ceil   0.52  used   0.52  BD  4.72  AC  1.64  roots False
+  kLa 0.005629 DO  0.007 mg/L  ceil   0.66  used   0.66  BD  5.13  AC  1.78  roots False
+  kLa 0.007206 DO  0.009 mg/L  ceil   0.83  used   0.83  BD  5.64  AC  1.96  roots False
+  kLa 0.009223 DO  0.011 mg/L  ceil   1.04  used   1.04  BD  6.28  AC  2.18  roots False
+  kLa 0.011806 DO  0.014 mg/L  ceil   1.30  used   1.30  BD  7.05  AC  2.45  roots False
+  kLa 0.015112 DO  0.018 mg/L  ceil   1.61  used   1.61  BD  7.99  AC  2.78  roots False
+  kLa 0.019343 DO  0.024 mg/L  ceil   1.99  used   1.99  BD  8.85  AC  3.17  roots False
+  kLa 0.024759 DO  0.031 mg/L  ceil   2.42  used   2.42  BD  9.06  AC  3.62  roots False
+  kLa 0.031691 DO  0.040 mg/L  ceil   2.92  used   2.92  BD  9.14  AC  4.14  roots False
+  kLa 0.040565 DO  0.051 mg/L  ceil   3.49  used   3.49  BD  9.23  AC  4.73  roots False
+  kLa 0.051923 DO  0.066 mg/L  ceil   4.10  used   4.10  BD  9.32  AC  5.37  roots False
+  kLa 0.066461 DO  0.087 mg/L  ceil   4.75  used   4.75  BD  9.30  AC  6.04  roots False
+  kLa 0.085071 DO  0.113 mg/L  ceil   5.42  used   5.42  BD  9.24  AC  6.74  roots False
+  kLa 0.10889 DO  0.148 mg/L  ceil   6.08  used   6.08  BD  9.17  AC  7.43  roots False
+  kLa 0.13938 DO  0.195 mg/L  ceil   6.71  used   6.71  BD  9.11  AC  8.09  roots False
+  kLa 0.178406 DO  0.257 mg/L  ceil   7.30  used   7.30  BD  9.06  AC  8.68  roots False
+  kLa 0.22836 DO  0.343 mg/L  ceil   7.83  used   7.83  BD  9.00  AC  8.88  roots False
+  kLa 0.2923 DO  0.460 mg/L  ceil   8.29  used   8.29  BD  8.94  AC  8.94  roots False
+  kLa 0.374144 DO  0.625 mg/L  ceil   8.69  used   8.69  BD  8.88  AC  8.92  roots False
+  kLa 0.478905 DO  0.860 mg/L  ceil   9.01  used   9.01  BD  8.83  AC  8.89  roots False
+  kLa 0.612998 DO  1.196 mg/L  ceil   9.28  used   9.28  BD  8.79  AC  8.86  roots False
+  kLa 0.784638 DO  1.669 mg/L  ceil   9.47  used   9.47  BD  8.75  AC  8.84  roots False
+  kLa 1.004336 DO  2.298 mg/L  ceil   9.62  used   9.62  BD  8.73  AC  8.82  roots False
+  kLa 1.28555 DO  3.049 mg/L  ceil   9.71  used   9.71  BD  8.71  AC  8.81  roots True
+  kLa 1.645505 DO  3.840 mg/L  ceil   9.78  used   9.78  BD  8.70  AC  8.80  roots True
+  kLa 2.106246 DO  4.588 mg/L  ceil   9.81  used   9.81  BD  8.69  AC  8.79  roots True
+  kLa 2.695995 DO  5.246 mg/L  ceil   9.84  used   9.84  BD  8.69  AC  8.79  roots True
+  kLa 3.450873 DO  5.800 mg/L  ceil   9.86  used   9.86  BD  8.69  AC  8.79  roots True
+  kLa 4.417118 DO  6.254 mg/L  ceil   9.87  used   9.87  BD  8.69  AC  8.78  roots True
+  kLa 5.653911 DO  6.620 mg/L  ceil   9.88  used   9.88  BD  8.68  AC  8.78  roots True
+  kLa 7.237006 DO  6.913 mg/L  ceil   9.88  used   9.88  BD  8.68  AC  8.78  roots True
+  kLa 9.263367 DO  7.146 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 11.85711 DO  7.330 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 15.177101 DO  7.474 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 19.426689 DO  7.588 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 24.866162 DO  7.678 mg/L  ceil   9.90  used   9.90  BD  8.68  AC  8.78  roots True
+  kLa 31.828687 DO  7.748 mg/L  ceil   9.90  used   9.90  BD  8.68  AC  8.78  roots True
+  kLa 40.74072 DO  7.803 mg/L  ceil   9.90  used   9.90  BD  8.68  AC  8.78  roots True
+  max BD at kLa 0.051923  DO 0.066 mg/L  (highest-DO kLa that still hits ~max)
+  best BD with roots OK: kLa 1.28555  BD 8.71 of 9.32  = 93.5% kept, 6.5% lost
+  --> CONFLICT: can't get within 5% of max BD and keep roots safe
+
+------ X = 0.0022 gDW/L ------
+  kLa 0.001 DO  0.001 mg/L  ceil   0.06  used   0.06  BD  3.41  AC  1.19  roots False
+  kLa 0.00128 DO  0.001 mg/L  ceil   0.08  used   0.08  BD  3.45  AC  1.20  roots False
+  kLa 0.001638 DO  0.001 mg/L  ceil   0.10  used   0.10  BD  3.51  AC  1.22  roots False
+  kLa 0.002097 DO  0.001 mg/L  ceil   0.13  used   0.13  BD  3.59  AC  1.25  roots False
+  kLa 0.002684 DO  0.002 mg/L  ceil   0.17  used   0.17  BD  3.69  AC  1.28  roots False
+  kLa 0.003436 DO  0.002 mg/L  ceil   0.21  used   0.21  BD  3.82  AC  1.33  roots False
+  kLa 0.004398 DO  0.003 mg/L  ceil   0.27  used   0.27  BD  3.99  AC  1.39  roots False
+  kLa 0.005629 DO  0.003 mg/L  ceil   0.35  used   0.35  BD  4.20  AC  1.46  roots False
+  kLa 0.007206 DO  0.004 mg/L  ceil   0.44  used   0.44  BD  4.48  AC  1.56  roots False
+  kLa 0.009223 DO  0.006 mg/L  ceil   0.56  used   0.56  BD  4.84  AC  1.68  roots False
+  kLa 0.011806 DO  0.007 mg/L  ceil   0.71  used   0.71  BD  5.30  AC  1.84  roots False
+  kLa 0.015112 DO  0.010 mg/L  ceil   0.91  used   0.91  BD  5.87  AC  2.04  roots False
+  kLa 0.019343 DO  0.012 mg/L  ceil   1.15  used   1.15  BD  6.59  AC  2.29  roots False
+  kLa 0.024759 DO  0.016 mg/L  ceil   1.44  used   1.44  BD  7.49  AC  2.60  roots False
+  kLa 0.031691 DO  0.021 mg/L  ceil   1.81  used   1.81  BD  8.58  AC  2.98  roots False
+  kLa 0.040565 DO  0.028 mg/L  ceil   2.26  used   2.26  BD  8.98  AC  3.45  roots False
+  kLa 0.051923 DO  0.037 mg/L  ceil   2.79  used   2.79  BD  9.12  AC  4.00  roots False
+  kLa 0.066461 DO  0.050 mg/L  ceil   3.41  used   3.41  BD  9.21  AC  4.65  roots False
+  kLa 0.085071 DO  0.067 mg/L  ceil   4.11  used   4.11  BD  9.32  AC  5.38  roots False
+  kLa 0.10889 DO  0.091 mg/L  ceil   4.88  used   4.88  BD  9.29  AC  6.18  roots False
+  kLa 0.13938 DO  0.125 mg/L  ceil   5.68  used   5.68  BD  9.21  AC  7.01  roots False
+  kLa 0.178406 DO  0.174 mg/L  ceil   6.46  used   6.46  BD  9.14  AC  7.82  roots False
+  kLa 0.22836 DO  0.243 mg/L  ceil   7.18  used   7.18  BD  9.07  AC  8.58  roots False
+  kLa 0.2923 DO  0.341 mg/L  ceil   7.82  used   7.82  BD  9.01  AC  8.88  roots False
+  kLa 0.374144 DO  0.483 mg/L  ceil   8.36  used   8.36  BD  8.93  AC  8.95  roots False
+  kLa 0.478905 DO  0.687 mg/L  ceil   8.79  used   8.79  BD  8.87  AC  8.91  roots False
+  kLa 0.612998 DO  0.985 mg/L  ceil   9.13  used   9.13  BD  8.81  AC  8.88  roots False
+  kLa 0.784638 DO  1.415 mg/L  ceil   9.38  used   9.38  BD  8.77  AC  8.85  roots False
+  kLa 1.004336 DO  2.009 mg/L  ceil   9.56  used   9.56  BD  8.74  AC  8.83  roots False
+  kLa 1.28555 DO  2.749 mg/L  ceil   9.68  used   9.68  BD  8.72  AC  8.81  roots False
+  kLa 1.645505 DO  3.558 mg/L  ceil   9.76  used   9.76  BD  8.70  AC  8.80  roots True
+  kLa 2.106246 DO  4.342 mg/L  ceil   9.80  used   9.80  BD  8.70  AC  8.79  roots True
+  kLa 2.695995 DO  5.040 mg/L  ceil   9.83  used   9.83  BD  8.69  AC  8.79  roots True
+  kLa 3.450873 DO  5.633 mg/L  ceil   9.85  used   9.85  BD  8.69  AC  8.79  roots True
+  kLa 4.417118 DO  6.120 mg/L  ceil   9.87  used   9.87  BD  8.69  AC  8.78  roots True
+  kLa 5.653911 DO  6.514 mg/L  ceil   9.87  used   9.87  BD  8.68  AC  8.78  roots True
+  kLa 7.237006 DO  6.829 mg/L  ceil   9.88  used   9.88  BD  8.68  AC  8.78  roots True
+  kLa 9.263367 DO  7.080 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 11.85711 DO  7.278 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 15.177101 DO  7.434 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 19.426689 DO  7.556 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 24.866162 DO  7.653 mg/L  ceil   9.90  used   9.90  BD  8.68  AC  8.78  roots True
+  kLa 31.828687 DO  7.728 mg/L  ceil   9.90  used   9.90  BD  8.68  AC  8.78  roots True
+  kLa 40.74072 DO  7.787 mg/L  ceil   9.90  used   9.90  BD  8.68  AC  8.78  roots True
+  max BD at kLa 0.085071  DO 0.067 mg/L  (highest-DO kLa that still hits ~max)
+  best BD with roots OK: kLa 1.645505  BD 8.70 of 9.32  = 93.4% kept, 6.6% lost
+  --> CONFLICT: can't get within 5% of max BD and keep roots safe
+
+------ X = 0.03 gDW/L ------
+  kLa 0.001 DO  0.000 mg/L  ceil   0.01  used   0.01  BD  3.28  AC  1.14  roots False
+  kLa 0.00128 DO  0.000 mg/L  ceil   0.01  used   0.01  BD  3.29  AC  1.14  roots False
+  kLa 0.001638 DO  0.000 mg/L  ceil   0.01  used   0.01  BD  3.29  AC  1.14  roots False
+  kLa 0.002097 DO  0.000 mg/L  ceil   0.02  used   0.02  BD  3.30  AC  1.15  roots False
+  kLa 0.002684 DO  0.000 mg/L  ceil   0.02  used   0.02  BD  3.31  AC  1.15  roots False
+  kLa 0.003436 DO  0.000 mg/L  ceil   0.03  used   0.03  BD  3.33  AC  1.16  roots False
+  kLa 0.004398 DO  0.000 mg/L  ceil   0.03  used   0.03  BD  3.35  AC  1.16  roots False
+  kLa 0.005629 DO  0.000 mg/L  ceil   0.04  used   0.04  BD  3.37  AC  1.17  roots False
+  kLa 0.007206 DO  0.001 mg/L  ceil   0.06  used   0.06  BD  3.40  AC  1.18  roots False
+  kLa 0.009223 DO  0.001 mg/L  ceil   0.07  used   0.07  BD  3.44  AC  1.19  roots False
+  kLa 0.011806 DO  0.001 mg/L  ceil   0.09  used   0.09  BD  3.48  AC  1.21  roots False
+  kLa 0.015112 DO  0.001 mg/L  ceil   0.12  used   0.12  BD  3.56  AC  1.24  roots False
+  kLa 0.019343 DO  0.001 mg/L  ceil   0.15  used   0.15  BD  3.65  AC  1.27  roots False
+  kLa 0.024759 DO  0.002 mg/L  ceil   0.19  used   0.19  BD  3.77  AC  1.31  roots False
+  kLa 0.031691 DO  0.002 mg/L  ceil   0.25  used   0.25  BD  3.92  AC  1.36  roots False
+  kLa 0.040565 DO  0.003 mg/L  ceil   0.32  used   0.32  BD  4.12  AC  1.43  roots False
+  kLa 0.051923 DO  0.004 mg/L  ceil   0.41  used   0.41  BD  4.38  AC  1.52  roots False
+  kLa 0.066461 DO  0.005 mg/L  ceil   0.52  used   0.52  BD  4.72  AC  1.64  roots False
+  kLa 0.085071 DO  0.007 mg/L  ceil   0.67  used   0.67  BD  5.15  AC  1.79  roots False
+  kLa 0.10889 DO  0.009 mg/L  ceil   0.85  used   0.85  BD  5.71  AC  1.98  roots False
+  kLa 0.13938 DO  0.012 mg/L  ceil   1.09  used   1.09  BD  6.42  AC  2.23  roots False
+  kLa 0.178406 DO  0.015 mg/L  ceil   1.39  used   1.39  BD  7.32  AC  2.54  roots False
+  kLa 0.22836 DO  0.021 mg/L  ceil   1.77  used   1.77  BD  8.47  AC  2.94  roots False
+  kLa 0.2923 DO  0.028 mg/L  ceil   2.26  used   2.26  BD  8.98  AC  3.45  roots False
+  kLa 0.374144 DO  0.038 mg/L  ceil   2.87  used   2.87  BD  9.13  AC  4.08  roots False
+  kLa 0.478905 DO  0.055 mg/L  ceil   3.63  used   3.63  BD  9.25  AC  4.88  roots False
+  kLa 0.612998 DO  0.081 mg/L  ceil   4.58  used   4.58  BD  9.32  AC  5.86  roots False
+  kLa 0.784638 DO  0.127 mg/L  ceil   5.70  used   5.70  BD  9.21  AC  7.04  roots False
+  kLa 1.004336 DO  0.217 mg/L  ceil   6.95  used   6.95  BD  9.09  AC  8.33  roots False
+  kLa 1.28555 DO  0.411 mg/L  ceil   8.12  used   8.12  BD  8.97  AC  8.92  roots False
+  kLa 1.645505 DO  0.811 mg/L  ceil   8.96  used   8.96  BD  8.84  AC  8.89  roots False
+  kLa 2.106246 DO  1.501 mg/L  ceil   9.42  used   9.42  BD  8.76  AC  8.85  roots False
+  kLa 2.695995 DO  2.423 mg/L  ceil   9.64  used   9.64  BD  8.72  AC  8.82  roots False
+  kLa 3.450873 DO  3.398 mg/L  ceil   9.74  used   9.74  BD  8.71  AC  8.80  roots True
+  kLa 4.417118 DO  4.287 mg/L  ceil   9.80  used   9.80  BD  8.70  AC  8.79  roots True
+  kLa 5.653911 DO  5.042 mg/L  ceil   9.83  used   9.83  BD  8.69  AC  8.79  roots True
+  kLa 7.237006 DO  5.659 mg/L  ceil   9.85  used   9.85  BD  8.69  AC  8.79  roots True
+  kLa 9.263367 DO  6.155 mg/L  ceil   9.87  used   9.87  BD  8.69  AC  8.78  roots True
+  kLa 11.85711 DO  6.550 mg/L  ceil   9.88  used   9.88  BD  8.68  AC  8.78  roots True
+  kLa 15.177101 DO  6.862 mg/L  ceil   9.88  used   9.88  BD  8.68  AC  8.78  roots True
+  kLa 19.426689 DO  7.108 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 24.866162 DO  7.302 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 31.828687 DO  7.453 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  kLa 40.74072 DO  7.572 mg/L  ceil   9.89  used   9.89  BD  8.68  AC  8.78  roots True
+  max BD at kLa 0.612998  DO 0.081 mg/L  (highest-DO kLa that still hits ~max)
+  best BD with roots OK: kLa 3.450873  BD 8.71 of 9.32  = 93.4% kept, 6.6% lost
+  --> CONFLICT: can't get within 5% of max BD and keep roots safe
+
+saved coupling.json
+
+STEP 4: does the conflict survive?   X = 0.00022 gDW/L
+  conflict = you CAN'T get within 5% of max BD while roots stay above
+  the threshold. number shown is % of max BD you keep.
+
+  q_max   Ks_bact    Ks_root    2mg      3mg      4mg      5mg
+    4.6    0.0001    0.010     99.7    99.7    99.7    99.7 
+    4.6    0.0001    0.030     99.7    99.7    99.7    99.7 
+    4.6    0.0001    0.050     99.8    99.8    99.8    99.8 
+    4.6    0.0001    0.080     99.8    99.8    99.8    99.8 
+    4.6    0.0005    0.010     99.8    99.8    99.8    99.8 
+    4.6    0.0005    0.030     99.8    99.8    99.8    99.8 
+    4.6    0.0005    0.050     99.8    99.8    99.8    99.8 
+    4.6    0.0005    0.080     99.8    99.8    99.8    99.8 
+    4.6    0.0010    0.010     99.8    99.8    99.8    99.8 
+    4.6    0.0010    0.030     99.8    99.8    99.8    99.8 
+    4.6    0.0010    0.050     99.8    99.8    99.8    99.8 
+    4.6    0.0010    0.080     99.8    99.8    99.8    99.8 
+    4.6    0.0030    0.010     99.9    99.9    99.8    99.8 
+    4.6    0.0030    0.030     99.9    99.9    99.9    99.8 
+    4.6    0.0030    0.050     99.9    99.9    99.8    99.8 
+    4.6    0.0030    0.080     99.9    99.9    99.9    99.8 
+    4.6    0.0100    0.010    100.0   100.0   100.0   100.0 
+    4.6    0.0100    0.030    100.0   100.0   100.0   100.0 
+    4.6    0.0100    0.050    100.0   100.0   100.0   100.0 
+    4.6    0.0100    0.080    100.0   100.0   100.0   100.0 
+  WARNING grid edge: q_max 4.56 Ks_bact 0.03 Ks_root 0.01
+    4.6    0.0300    0.010    100.0   100.0   100.0   100.0 
+  WARNING grid edge: q_max 4.56 Ks_bact 0.03 Ks_root 0.03
+    4.6    0.0300    0.030    100.0   100.0   100.0   100.0 
+  WARNING grid edge: q_max 4.56 Ks_bact 0.03 Ks_root 0.05
+    4.6    0.0300    0.050    100.0   100.0   100.0   100.0 
+  WARNING grid edge: q_max 4.56 Ks_bact 0.03 Ks_root 0.08
+    4.6    0.0300    0.080    100.0   100.0   100.0   100.0 
+    9.8    0.0001    0.010     93.5*   93.5*   93.5*   93.5*
+    9.8    0.0001    0.030     93.2*   93.2*   93.2*   93.2*
+    9.8    0.0001    0.050     93.1*   93.1*   93.1*   93.1*
+    9.8    0.0001    0.080     93.5*   93.5*   93.5*   93.5*
+    9.8    0.0005    0.010     93.3*   93.3*   93.3*   93.3*
+    9.8    0.0005    0.030     93.2*   93.1*   93.1*   93.1*
+    9.8    0.0005    0.050     93.6*   93.5*   93.5*   93.5*
+    9.8    0.0005    0.080     93.4*   93.3*   93.3*   93.3*
+    9.8    0.0010    0.010     93.5*   93.5*   93.4*   93.4*
+    9.8    0.0010    0.030     93.6*   93.5*   93.5*   93.5*
+    9.8    0.0010    0.050     93.6*   93.5*   93.4*   93.4*
+    9.8    0.0010    0.080     93.4*   93.3*   93.3*   93.2*
+    9.8    0.0030    0.010     93.8*   93.6*   93.5*   93.5*
+    9.8    0.0030    0.030     94.0*   93.8*   93.7*   93.6*
+    9.8    0.0030    0.050     94.1*   93.9*   93.8*   93.7*
+    9.8    0.0030    0.080     93.9*   93.7*   93.6*   93.5*
+    9.8    0.0100    0.010     95.4    94.9*   94.7*   94.5*
+    9.8    0.0100    0.030     95.4    94.9*   94.6*   94.3*
+    9.8    0.0100    0.050     95.3    94.8*   94.3*   94.2*
+    9.8    0.0100    0.080     95.4    94.7*   94.5*   94.2*
+    9.8    0.0300    0.010     97.4    96.8    96.4    96.1 
+    9.8    0.0300    0.030     97.3    96.7    96.3    95.7 
+    9.8    0.0300    0.050     97.6    97.1    96.3    96.0 
+    9.8    0.0300    0.080     97.5    96.6    96.3    95.7 
+   10.0    0.0001    0.010     93.0*   93.0*   93.0*   93.0*
+   10.0    0.0001    0.030     92.9*   92.9*   92.9*   92.9*
+   10.0    0.0001    0.050     92.7*   92.7*   92.7*   92.7*
+   10.0    0.0001    0.080     93.2*   93.2*   93.2*   93.2*
+   10.0    0.0005    0.010     93.0*   93.0*   93.0*   92.9*
+   10.0    0.0005    0.030     92.9*   92.8*   92.8*   92.8*
+   10.0    0.0005    0.050     93.1*   93.1*   93.0*   93.0*
+   10.0    0.0005    0.080     92.9*   92.8*   92.8*   92.8*
+   10.0    0.0010    0.010     93.0*   92.9*   92.9*   92.9*
+   10.0    0.0010    0.030     93.1*   93.0*   93.0*   92.9*
+   10.0    0.0010    0.050     93.3*   93.2*   93.1*   93.1*
+   10.0    0.0010    0.080     92.9*   92.8*   92.8*   92.8*
+   10.0    0.0030    0.010     93.3*   93.1*   93.0*   93.0*
+   10.0    0.0030    0.030     93.5*   93.3*   93.2*   93.1*
+   10.0    0.0030    0.050     93.7*   93.5*   93.3*   93.3*
+   10.0    0.0030    0.080     93.6*   93.4*   93.3*   93.2*
+   10.0    0.0100    0.010     95.1    94.6*   94.4*   94.2*
+   10.0    0.0100    0.030     95.1    94.6*   94.4*   94.1*
+   10.0    0.0100    0.050     95.1    94.6*   94.0*   93.9*
+   10.0    0.0100    0.080     95.0*   94.2*   94.0*   93.7*
+   10.0    0.0300    0.010     97.3    96.7    96.2    95.9 
+   10.0    0.0300    0.030     97.2    96.6    96.1    95.5 
+   10.0    0.0300    0.050     97.6    97.0    96.1    95.8 
+   10.0    0.0300    0.080     97.2    96.3    95.9    95.3 
+   15.0    0.0001    0.010     82.1*   82.1*   82.1*   82.1*
+   15.0    0.0001    0.030     82.1*   82.1*   82.0*   82.0*
+   15.0    0.0001    0.050     82.3*   82.3*   82.3*   82.3*
+   15.0    0.0001    0.080     81.9*   81.9*   81.9*   81.9*
+   15.0    0.0005    0.010     82.4*   82.4*   82.4*   82.4*
+   15.0    0.0005    0.030     82.1*   82.0*   82.0*   82.0*
+   15.0    0.0005    0.050     82.3*   82.2*   82.2*   82.2*
+   15.0    0.0005    0.080     82.3*   82.2*   82.2*   82.1*
+   15.0    0.0010    0.010     82.3*   82.2*   82.2*   82.1*
+   15.0    0.0010    0.030     82.3*   82.2*   82.2*   82.1*
+   15.0    0.0010    0.050     82.6*   82.5*   82.4*   82.4*
+   15.0    0.0010    0.080     82.5*   82.4*   82.3*   82.3*
+   15.0    0.0030    0.010     82.9*   82.6*   82.5*   82.5*
+   15.0    0.0030    0.030     82.9*   82.7*   82.5*   82.4*
+   15.0    0.0030    0.050     83.0*   82.7*   82.5*   82.4*
+   15.0    0.0030    0.080     83.3*   82.9*   82.8*   82.7*
+   15.0    0.0100    0.010     85.4*   84.5*   84.0*   83.7*
+   15.0    0.0100    0.030     85.7*   84.8*   84.2*   83.6*
+   15.0    0.0100    0.050     86.3*   85.3*   84.2*   83.9*
+   15.0    0.0100    0.080     86.2*   84.6*   84.1*   83.6*
+   15.0    0.0300    0.010     91.3*   89.5*   88.3*   87.6*
+   15.0    0.0300    0.030     91.1*   89.4*   88.1*   86.8*
+   15.0    0.0300    0.050     92.1*   90.3*   88.1*   87.4*
+   15.0    0.0300    0.080     92.0*   89.2*   88.1*   86.9*
+   20.0    0.0001    0.010     78.5*   78.5*   78.5*   78.5*
+   20.0    0.0001    0.030     79.0*   79.0*   79.0*   79.0*
+   20.0    0.0001    0.050     78.5*   78.5*   78.5*   78.5*
+   20.0    0.0001    0.080     78.6*   78.6*   78.6*   78.6*
+   20.0    0.0005    0.010     78.6*   78.6*   78.6*   78.6*
+   20.0    0.0005    0.030     78.5*   78.5*   78.5*   78.5*
+   20.0    0.0005    0.050     78.5*   78.5*   78.5*   78.5*
+   20.0    0.0005    0.080     78.7*   78.7*   78.7*   78.7*
+   20.0    0.0010    0.010     78.9*   78.9*   78.9*   78.9*
+   20.0    0.0010    0.030     78.6*   78.6*   78.6*   78.6*
+   20.0    0.0010    0.050     78.9*   78.9*   78.9*   78.9*
+   20.0    0.0010    0.080     78.9*   78.9*   78.9*   78.9*
+   20.0    0.0030    0.010     78.9*   78.9*   78.9*   78.9*
+   20.0    0.0030    0.030     78.8*   78.8*   78.8*   78.8*
+   20.0    0.0030    0.050     78.7*   78.7*   78.7*   78.7*
+   20.0    0.0030    0.080     78.7*   78.7*   78.7*   78.7*
+   20.0    0.0100    0.010     78.8*   78.8*   78.8*   78.8*
+   20.0    0.0100    0.030     78.6*   78.6*   78.6*   78.6*
+   20.0    0.0100    0.050     78.5*   78.5*   78.5*   78.5*
+   20.0    0.0100    0.080     78.8*   78.8*   78.8*   78.8*
+   20.0    0.0300    0.010     82.7*   80.8*   79.7*   79.1*
+   20.0    0.0300    0.030     83.0*   81.2*   80.0*   78.7*
+   20.0    0.0300    0.050     83.7*   81.6*   79.4*   78.7*
+   20.0    0.0300    0.080     84.4*   81.0*   80.1*   78.9*
+
+  * = conflict (kept less than 95% of max BD)
+
+  grid-edge peaks: 4
+
+  CONFLICT RATE over 120 parameter sets
+    threshold 2 mg/L :  81 / 120  (68%)
+    threshold 3 mg/L :  88 / 120  (73%)
+    threshold 4 mg/L :  88 / 120  (73%)
+    threshold 5 mg/L :  88 / 120  (73%)
+
+  the 3 mg/L column is the lettuce number - that's the H2 answer
+
+STEP 5: X sweep.  threshold 3 mg/L
+  CFU/mL      X gDW/L    q_max   Ks_bact   BD kept   conflict?
+      1e+05    2.20e-05    4.56    0.0001     99.7%   no
+      1e+05    2.20e-05    4.56    0.0030     99.9%   no
+      1e+05    2.20e-05    4.56    0.0300    100.0%   no  <-- GRID EDGE
+      1e+05    2.20e-05   10.02    0.0001     92.8%   YES
+      1e+05    2.20e-05   10.02    0.0030     93.3%   YES
+      1e+05    2.20e-05   10.02    0.0300     97.0%   no
+      1e+05    2.20e-05   20.00    0.0001     78.6%   YES  <-- GRID EDGE
+      1e+05    2.20e-05   20.00    0.0030     78.6%   YES
+      1e+05    2.20e-05   20.00    0.0300     81.5%   YES
+      1e+06    2.20e-04    4.56    0.0001     99.8%   no
+      1e+06    2.20e-04    4.56    0.0030     99.9%   no
+      1e+06    2.20e-04    4.56    0.0300    100.0%   no  <-- GRID EDGE
+      1e+06    2.20e-04   10.02    0.0001     92.7%   YES
+      1e+06    2.20e-04   10.02    0.0030     93.5%   YES
+      1e+06    2.20e-04   10.02    0.0300     97.0%   no
+      1e+06    2.20e-04   20.00    0.0001     78.5%   YES
+      1e+06    2.20e-04   20.00    0.0030     78.7%   YES
+      1e+06    2.20e-04   20.00    0.0300     81.6%   YES
+      1e+07    2.20e-03    4.56    0.0001     99.8%   no
+      1e+07    2.20e-03    4.56    0.0030     99.9%   no
+      1e+07    2.20e-03    4.56    0.0300    100.0%   no  <-- GRID EDGE
+      1e+07    2.20e-03   10.02    0.0001     92.8%   YES
+      1e+07    2.20e-03   10.02    0.0030     93.4%   YES
+      1e+07    2.20e-03   10.02    0.0300     96.4%   no
+      1e+07    2.20e-03   20.00    0.0001     78.7%   YES
+      1e+07    2.20e-03   20.00    0.0030     79.0%   YES
+      1e+07    2.20e-03   20.00    0.0300     81.1%   YES
+      1e+08    2.20e-02    4.56    0.0001     99.9%   no
+      1e+08    2.20e-02    4.56    0.0030     99.9%   no
+      1e+08    2.20e-02    4.56    0.0300    100.0%   no  <-- GRID EDGE
+      1e+08    2.20e-02   10.02    0.0001     92.8%   YES
+      1e+08    2.20e-02   10.02    0.0030     93.6%   YES
+      1e+08    2.20e-02   10.02    0.0300     96.6%   no
+      1e+08    2.20e-02   20.00    0.0001     78.6%   YES
+      1e+08    2.20e-02   20.00    0.0030     78.8%   YES
+      1e+08    2.20e-02   20.00    0.0300     81.8%   YES
+      1e+09    2.20e-01    4.56    0.0001    100.0%   no
+      1e+09    2.20e-01    4.56    0.0030     99.9%   no
+      1e+09    2.20e-01    4.56    0.0300    100.0%   no  <-- GRID EDGE
+      1e+09    2.20e-01   10.02    0.0001     93.2%   YES
+      1e+09    2.20e-01   10.02    0.0030     93.8%   YES
+      1e+09    2.20e-01   10.02    0.0300     96.3%   no
+      1e+09    2.20e-01   20.00    0.0001     79.0%   YES
+      1e+09    2.20e-01   20.00    0.0030     79.0%   YES
+      1e+09    2.20e-01   20.00    0.0300     81.3%   YES
+
+  spread in retention from 1e5 to 1e9 CFU/mL, per (q_max, Ks):
+    q_max   4.56  Ks  0.0001  spread  0.22 points
+    q_max   4.56  Ks  0.0030  spread  0.03 points
+    q_max   4.56  Ks  0.0300  spread  0.00 points
+    q_max  10.02  Ks  0.0001  spread  0.54 points
+    q_max  10.02  Ks  0.0030  spread  0.52 points
+    q_max  10.02  Ks  0.0300  spread  0.71 points
+    q_max  20.00  Ks  0.0001  spread  0.43 points
+    q_max  20.00  Ks  0.0030  spread  0.40 points
+    q_max  20.00  Ks  0.0300  spread  0.64 points
+  worst spread over 4 orders of magnitude in X = 0.71 points
+
+  hydroponic range from the papers is 1e4 - 1e6 CFU/mL
+
+STEP 6: glucose x q_max.  threshold 3 mg/L, Ks and X at defaults
+  glucose   U      glc/2.3   q_max   max BD   BD kept   conflict?
+  (if max BD is ~0 the retention % doesn't mean anything)
+      1.0    3.88     0.43    4.56    0.627     59.8%   YES
+      1.0    3.88     0.43    9.80    0.601     62.4%   YES
+      1.0    3.88     0.43   10.02    0.594     63.1%   YES
+      1.0    3.88     0.43   15.00    0.609     61.5%   YES
+      1.0    3.88     0.43   20.00    0.599     62.6%   YES
+      2.0    6.49     0.87    4.56    1.833     70.2%   YES
+      2.0    6.49     0.87    9.80    1.844     52.9%   YES
+      2.0    6.49     0.87   10.02    1.837     53.1%   YES
+      2.0    6.49     0.87   15.00    1.845     52.8%   YES
+      2.0    6.49     0.87   20.00    1.854     52.6%   YES
+      3.0    9.10     1.30    4.56    2.920     78.9%   YES
+      3.0    9.10     1.30    9.80    2.911     54.1%   YES
+  WARNING kLa 0.005629: used 0.6667, rule said 0.6667
+      3.0    9.10     1.30   10.02    2.909     54.1%   YES
+      3.0    9.10     1.30   15.00    2.920     53.9%   YES
+      3.0    9.10     1.30   20.00    2.918     54.0%   YES
+      5.0   14.31     2.17    4.56    4.755     94.3%   YES
+      5.0   14.31     2.17    9.80    4.748     73.7%   YES
+      5.0   14.31     2.17   10.02    4.744     73.1%   YES
+      5.0   14.31     2.17   15.00    4.754     58.4%   YES
+      5.0   14.31     2.17   20.00    4.747     58.5%   YES
+      7.5   20.38     3.26    4.56    7.047     98.5%   no
+      7.5   20.38     3.26    9.80    7.040     86.7%   YES
+      7.5   20.38     3.26   10.02    7.033     86.1%   YES
+      7.5   20.38     3.26   15.00    7.031     74.3%   YES
+      7.5   20.38     3.26   20.00    7.014     64.1%   YES
+     10.0   17.04     4.35    4.56    9.345     99.9%   no
+     10.0   17.04     4.35    9.80    9.313     93.9%   YES
+     10.0   17.04     4.35   10.02    9.316     93.5%   YES
+     10.0   17.04     4.35   15.00    9.338     82.7%   YES
+     10.0   17.04     4.35   20.00    9.325     78.7%   YES
+     15.0   14.02     6.52    4.56   13.657    100.0%   no  <-- GRID EDGE
+     15.0   14.02     6.52    9.80   13.912     98.0%   no
+     15.0   14.02     6.52   10.02   13.898     97.9%   no
+     15.0   14.02     6.52   15.00   13.879     94.4%   YES
+     15.0   14.02     6.52   20.00   13.907     94.2%   YES
+     20.0   11.79     8.70    4.56   17.937    100.0%   no  <-- GRID EDGE
+     20.0   11.79     8.70    9.80   18.509     99.5%   no
+     20.0   11.79     8.70   10.02   18.498     99.4%   no
+     20.0   11.79     8.70   15.00   18.461     98.5%   no
+     20.0   11.79     8.70   20.00   18.446     98.6%   no
+
+  glucose changes the answer by itself. glucose/2.3 is only a rough
+  guide - look at the glucose 20 rows.

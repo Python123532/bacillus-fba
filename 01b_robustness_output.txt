@@ -1,0 +1,54 @@
+01b - robustness at the glucose 10 optima
+======================================================================
+
+[01b-1] Flux variability under a GROWTH objective
+        O2      frac   product    min flux    max flux
+         4.25   1.00   BD           0.0000     -0.0000
+         4.25   1.00   acetoin      0.0000     -0.0000
+         4.25   0.95   BD           0.0000      6.0250
+         4.25   0.95   acetoin      0.0000      0.7531
+         4.25   0.50   BD           0.0000      9.3386
+         4.25   0.50   acetoin      0.0000      5.5242
+
+         8.50   1.00   BD           0.0000     -0.0000
+         8.50   1.00   acetoin      0.0000      0.0000
+         8.50   0.95   BD           0.0000      5.9412
+         8.50   0.95   acetoin      0.0000      1.2313
+         8.50   0.50   BD           0.0000      8.9106
+         8.50   0.50   acetoin      0.0000      8.9395
+
+        at frac 1.00 both min AND max are 0.
+        read that carefully. it does not mean 'possible but not required'.
+        it means that at MAXIMUM growth the model cannot make either
+        product at all. capacity only appears once growth is given up:
+        BD max goes 0 -> 6.03 -> 9.34 as the floor drops 100 -> 95 -> 50%.
+        so the sweep numbers are capacity at a 50% growth floor, and they
+        cost growth. that is the caveat that travels with every claim here.
+
+[01b-2] Loopless check at each optimum
+        target    O2    normal      loopless    change
+        BD        4.25      9.3386      9.3386   9.95e-14
+        acetoin   8.50      8.9395      8.9395   4.62e-14
+        no internal cycle is inflating the optima: PASS
+
+[01b-3] Reduced costs of the uptake bounds, objective = biomass
+        O2      growth     rc(glc)     rc(O2)     ratio glc/O2
+         1.00    0.1151     -0.0297     -0.0668        0.4444
+         2.00    0.1485     -0.0297     -0.0668        0.4444
+         3.00    0.1819     -0.0297     -0.0668        0.4444
+         4.25    0.2237     -0.0297     -0.0668        0.4444  <- optimum
+         5.00    0.2487     -0.0297     -0.0668        0.4444
+         6.00    0.2821     -0.0297     -0.0668        0.4444
+         7.00    0.3155     -0.0297     -0.0668        0.4444
+         8.50    0.3657     -0.0297     -0.0668        0.4444  <- optimum
+        10.00    0.4158     -0.0297     -0.0668        0.4444
+        12.00    0.4826     -0.0297     -0.0668        0.4444
+        16.00    0.5999     -0.0577     -0.0467        1.2353
+        20.00    0.6242     -0.0000      0.0000           inf
+
+        O2 is a binding constraint up to O2 = 16.00 and free above it.
+        both optima (4.25, 8.50) sit below that transition.
+        so the optima are NOT at a dual transition. no line-of-optimality
+        claim is available here. Varma 1993 / Edwards 2001 stay as
+        precedent for the method, not as support for this result.
+======================================================================

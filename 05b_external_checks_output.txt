@@ -1,0 +1,68 @@
+05b - external checks and provenance
+==============================================================================
+
+[05b-1] Parameter provenance
+  root DO threshold    3.0 mg/L, swept 2-5
+                       lit:    no growth effect 2.1-16.8 mg/L in lettuce; inhibition often below 3-4
+                       src:    Goto 1996; Qin & Ferrarezi 2025
+                       status: CONTESTED, sweep justified
+
+  Ks bacterial O2      0.003 mM, swept 1e-4 to 0.03
+                       lit:    terminal-oxidase Km 0.3-6 uM measured in E. coli; none found for B. subtilis
+                       src:    E. coli oxidase table; Winstedt 1998
+                       status: grid top (30 uM) is 5-100x above enzyme Km
+
+  q_max O2             10.02, swept 4.56-20
+                       lit:    B. subtilis batch ~18 mmol/gDW/h; B. licheniformis microaerobic 0.4-9.8
+                       src:    Hu 2017; Tannler 2008; Rebecchi 2018
+                       status: SOURCED
+
+  C* O2 saturation     0.25 mM (8 mg/L)
+                       lit:    ~8 mg/L at 25 C, lower when warmer
+                       src:    Benson & Krause via USGS DOTABLES
+                       status: SOURCED
+
+  X cell density       2.2e-4 gDW/L (1e6 CFU/mL)
+                       lit:    1e6 cell/mL applied in hydroponics; 2.2e-13 g/cell derived not weighed
+                       src:    Benavides 2025; BNID 115203
+                       status: SCENARIO VALUE
+
+  ATPM                 9.0, swept 0-11.28
+                       lit:    Tannler m_s 0.39 +/- 0.08 x 24 ATP/glc = 7.44-11.28
+                       src:    Tannler 2008 via 03-6
+                       status: DATA-ANCHORED, 9 is inside the CI
+
+  temperature          NOT MODELLED
+                       lit:    maintenance Arrhenius Ea ~69 kJ/mol; 30->20 C cuts it to ~0.39x
+                       src:    Tijhuis 1993
+                       status: LIMITATION, partly covered by 06-B
+
+[05b-2] Moes 1985 point check, the only external test of the coupling
+
+   DO ppb    DO mmol/L   O2 ceiling    BD cap    AC cap   dominant
+       20     0.000625        1.728     8.336     2.896   BD
+       50     0.001563        3.432     9.217     4.672   BD
+       80     0.002500        4.555     9.322     5.842   BD
+       90     0.002812        4.848     9.293     6.148   BD
+      100     0.003125        5.112     9.268     6.423   BD
+      150     0.004687        6.110     9.171     7.462   BD
+      200     0.006250        6.770     9.107     8.150   BD
+      300     0.009375        7.591     9.028     8.813   BD
+      500     0.015625        8.406     8.925     8.949   acetoin
+     1000     0.031250        9.142     8.808     8.877   acetoin
+     2000     0.062500        9.561     8.737     8.830   acetoin
+
+   model switch at           458.0 ppb dissolved O2
+   Moes 1985 observed        80-90 ppb (B. subtilis)
+   off by a factor of        5.09
+   PRE-REGISTERED pass rule: within a factor of 3
+   RESULT: FAIL
+
+   anchor for H2, using OUR number not Moes's: this model switches at
+   0.46 mg/L, still 4-9x BELOW the root threshold of 2-4 mg/L.
+   (quoting Moes's 0.09 mg/L here would be borrowing a number the
+   model just failed to reproduce.) in a reservoir aerated
+   well enough for roots, planktonic cells are far on the aerobic side,
+   so butanediol would need low-O2 microsites such as root biofilms.
+   this is an inference across two literatures, not a result.
+==============================================================================

@@ -1,0 +1,15 @@
+# versions from the machine that produced the committed outputs
+#
+# Python 3.14.6
+# OS      Windows 11
+# solver  GLPK, via swiglpk
+
+cobra==0.32.1
+matplotlib==3.11.0
+numpy==2.5.0
+optlang==1.9.1
+scipy==1.18.0
+swiglpk==5.0.13
+
+# json, math, random, time and warnings come with Python, nothing to pin.
+# install with:  pip install -r requirements.txt

@@ -1,0 +1,16 @@
+Model provenance
+================
+models2/iYO844.json
+  source: https://bigg.ucsd.edu/static/models/iYO844.json  (BiGG)
+  sha256: 77d071d179ebecfe59fa16db1ef112391070e0b05c8e18421d89ab1c51af9855
+
+This is the BiGG copy. The BioModels copy (MODEL1507180013) is a different
+file: all 224 exchanges are open, growth comes out near 1.58 /h (about 3x
+real) and butanediol flux goes negative. Verify the hash before trusting
+any number in this repo.
+
+Check it with:
+  Windows   certutil -hashfile models2\iYO844.json SHA256
+  Linux/Mac sha256sum models2/iYO844.json
+67ace4c89956dbf260f083992195c89a229696c18b3480ebbc2ca18578a98eee  iBsu1147.xml
+e875cda5ba04fb72a36b62f2aa44fa54b7844e080e0a7dc70a2c4985488743a9  iBB1018.xml

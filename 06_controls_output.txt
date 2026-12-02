@@ -1,0 +1,112 @@
+ATPM ships as (9.0, 9.0)  biomass as (0.0, 999999.0)
+
+==============================================================
+BASELINE  biomass objective, growth floor 50%, coarse grid
+==============================================================
+  baseline
+    2,3-BD  C:O* = 2.251 +/- 0.157  n=9
+    acetoin C:O* = 1.155 +/- 0.077  n=7
+    separation   = 1.950x
+  (01 on its finer grid gives 2.298 / 1.157 / 1.986x)
+
+==============================================================
+CONTROL A  ATP objective instead of biomass
+==============================================================
+  tests whether the 2x separation needs a growth objective at all
+  JUSTIFICATION Schuetz, Kuepfer & Sauer 2007, Mol Syst Biol 3:119.
+  across 11 objectives in E. coli no single one fit every condition.
+  nutrient-scarce chemostat conditions were best fit by maximising ATP
+  or biomass yield, unlimited batch growth by nonlinear ATP-yield-per-
+  flux. a nutrient-poor reservoir resembles the nutrient-scarce case,
+  so both biomass and ATP objectives are defensible and both get reported.
+  NOTE ATPM ships fixed at (9, 9). the upper bound is freed to 1000
+  here, otherwise 'maximise ATPM' returns 9 everywhere and the
+  control is vacuous. biomass is left free, so the cell need not grow.
+  ATP objective, ATP floor 50%
+    2,3-BD  C:O* = 1.129 +/- 0.310  n=7
+    acetoin C:O* = 0.901 +/- 0.061  n=5
+    separation   = 1.253x
+    baseline separation 1.950x -> ATP separation 1.253x
+
+==============================================================
+CONTROL C  growth floor 30 / 50 / 70 / 90 %
+==============================================================
+  tests whether the separation depends on where the growth floor sits
+  POST HOC pass rule, NOT pre-registered: separation within +/-10% of
+  2.00, i.e. 1.80 to 2.20. this band was written down AFTER the 70% and
+  90% numbers were already known, so it is a stated criterion and not a
+  prediction. by it, 30% and 50% pass and 70% and 90% fail.
+  growth floor 30%
+    2,3-BD  C:O* = 2.124 +/- 0.101  n=9
+    acetoin C:O* = 1.094 +/- 0.045  n=7
+    separation   = 1.943x
+  growth floor 50%
+    2,3-BD  C:O* = 2.251 +/- 0.157  n=9
+    acetoin C:O* = 1.155 +/- 0.077  n=7
+    separation   = 1.950x
+  growth floor 70%
+    2,3-BD  C:O* = 2.455 +/- 0.191  n=9
+    acetoin C:O* = 1.010 +/- 0.094  n=7
+    separation   = 2.432x
+  growth floor 90%
+    2,3-BD  C:O* = 2.140 +/- 0.277  n=9
+    acetoin C:O* = 0.710 +/- 0.189  n=4
+    separation   = 3.015x
+
+==============================================================
+CONTROL D  ammonium bound 2.5 / 5 / 10
+==============================================================
+  NH4 is binding at high glucose (03 found it at its bound by
+  glucose 8), so the ratio is checked against the nitrogen supply
+  NH4 bound 2.5
+    2,3-BD  C:O* = 1.806 +/- 0.446  n=9
+    acetoin C:O* = 0.982 +/- 0.170  n=5
+    separation   = 1.840x
+  NH4 bound 5.0
+    2,3-BD  C:O* = 2.251 +/- 0.157  n=9
+    acetoin C:O* = 1.155 +/- 0.077  n=7
+    separation   = 1.950x
+  NH4 bound 10.0
+    2,3-BD  C:O* = 2.251 +/- 0.157  n=9
+    acetoin C:O* = 1.162 +/- 0.074  n=8
+    separation   = 1.937x
+
+==============================================================
+CONTROL B  ATPM sensitivity at low carbon
+==============================================================
+  05 STEP 6 found every q_max conflicting below glucose 5. is that
+  just the maintenance cost, which the cell cannot pay on little O2?
+  ATPM fixed at each level.  q_max 10.02, X 2.2e-4,
+  threshold 3 mg/L.
+
+  glucose   ATPM_lb   c_min    max BD    BD kept   conflict?
+  levels: 11.28 and 7.44 = Tannler 95% CI via 03-6; 9.0 = shipped;
+          2.90 = lower CI x 0.39 for 30C->20C (Tijhuis 1993); 0 = bound
+
+      1.0      11.3   2.086     0.510     62.4%   YES
+      1.0       9.0   1.556     0.594     63.1%   YES
+      1.0       7.4   1.209     0.666     62.2%   YES
+      1.0       2.9   0.200     0.969     54.4%   YES
+      1.0       0.0   0.000     0.917     65.4%   YES
+      2.0      11.3   1.618     1.655     55.5%   YES
+      2.0       9.0   1.111     1.837     53.1%   YES
+      2.0       7.4   0.764     1.965     51.6%   YES
+      2.0       2.9   0.000     1.883     59.9%   YES
+      2.0       0.0   0.000     1.833     65.4%   YES
+      3.0      11.3   1.173     2.937     51.7%   YES
+      3.0       9.0   0.667     2.909     54.1%   YES
+      3.0       7.4   0.320     2.883     56.0%   YES
+      3.0       2.9   0.000     2.807     61.5%   YES
+      3.0       0.0   0.000     2.745     65.5%   YES
+
+  cross-check: at ATPM 9 this should reproduce 05 STEP 6 at q_max
+  10.02, which was 63.1% / 53.1% / 54.1% for glucose 1 / 2 / 3
+
+==============================================================
+CONTROL E  second model
+==============================================================
+  run separately in 06e_second_model.py, output in
+  06e_second_model_output.txt. failed in both other models.
+
+==============================================================
+took 421 seconds

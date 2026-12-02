@@ -59,7 +59,6 @@ def optima(glc, o2, grid):
     return np.array(gs), np.array(os_)
 
 
-# ------------------------------------------------------------------
 def fig1_envelope():
     # BD and acetoin capacity vs O2 at glucose 10, with the peaks marked
     glc, o2, bd, ac = load_fine()
@@ -85,7 +84,6 @@ def fig1_envelope():
     save(fig, "fig1_envelope.png")
 
 
-# ------------------------------------------------------------------
 def fig2_ratio():
     # C:O* against glucose for both products, with the predicted 2.00 and 1.00
     glc, o2, bd, ac = load_fine()
@@ -111,7 +109,6 @@ def fig2_ratio():
     save(fig, "fig2_ratio.png")
 
 
-# ------------------------------------------------------------------
 def fig3_heatmap():
     # BD capacity over the glucose x O2 plane, optimum ridge drawn on top
     glc, o2, bd, ac = load_fine()
@@ -134,7 +131,6 @@ def fig3_heatmap():
     save(fig, "fig3_heatmap.png")
 
 
-# ------------------------------------------------------------------
 # the one block i typed by hand: Rebecchi 2018 Table 1, standard medium, 16 runs
 # (name, qO2 onset, qO2 end, BD g/L, acetoin g/L)
 REBECCHI = [
@@ -184,7 +180,6 @@ def fig4_validation():
     save(fig, "fig4_validation.png")
 
 
-# ------------------------------------------------------------------
 def fig5_coupling():
     # BD and DO vs aeration, one line per X, root-safe region shaded
     with open("coupling.json") as f:
