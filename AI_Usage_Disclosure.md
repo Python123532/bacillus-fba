@@ -20,7 +20,7 @@ Not used for: choosing the organism, the stoichiometry and NADH balance, or choo
 - 01: bounds and JSON creation, for-loop edge cases, and a logic error in how I formatted the biomass definition.
 - 02: defining the graphs, setting up the numerical equation, overflow errors in np.exp, and non-convergence of the fit.
 - 02b: numpy and np.argmax issues, JSON loading, and making the "what this check cannot do" section accurate.
-- 03 and 06: Claude flagged fragility, such as solver tolerance differences (GLPK vs other solvers), dependence on the exact model file version, suppressed warnings, the medium being replaced wholesale, 1e-9 bounds below solver tolerance, and a sentinel value (c_min = 0.0) that could hide a failed search. These sections also contained errors from Claude in parameters and code ordering, which I found and reported back to it (see item 5).
+- 03, 03b and 06: Claude flagged fragility, such as solver tolerance differences (GLPK vs other solvers), dependence on the exact model file version, suppressed warnings, the medium being replaced wholesale, 1e-9 bounds below solver tolerance, and a sentinel value (c_min = 0.0) that could hide a failed search. These sections also contained errors from Claude in parameters and code ordering, which I found and reported back to it (see item 5).
 - 07: bounds and graph axis errors that Claude helped me identify.
 
 5. Errors Claude made, which I caught. I did not accept Claude's code without checking it.
