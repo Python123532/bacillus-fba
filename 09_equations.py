@@ -1,5 +1,6 @@
 # 09_equations.py
 # renders the poster equations as png (matplotlib mathtext)
+# Claude generated this, I did not write this myself.
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 matplotlib.rcParams['mathtext.fontset']='cm'
