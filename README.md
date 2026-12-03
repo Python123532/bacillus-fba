@@ -6,6 +6,8 @@ acetoin? Then I checked it against real fermentation data and hooked it up to an
 oxygen balance for a hydroponic reservoir, since that's where I actually want to
 use these bacteria.
 
+NOTE: I did use Claude to help me with this, see AI Usage Disclosure for more details.
+
 ## Run order
 
 ```
