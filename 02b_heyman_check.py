@@ -51,8 +51,11 @@ model_sep = bd_co / ac_co
 # a higher C:O means less oxygen per carbon
 print(f"  model: BD C:O* {bd_co:.3f} vs acetoin {ac_co:.3f}. BD wants the higher")
 print(f"         carbon to oxygen ratio, so BD peaks at less oxygen than acetoin.")
-print(f"  VERDICT: {'PASS' if (bd_falls and ac_rises) else 'FAIL'}, "
-      f"model and data agree on which product each oxygen level favours.")
+model_bd_low = bd_co > ac_co      # model puts BD at less oxygen than acetoin
+agree = bd_falls and ac_rises and model_bd_low
+print(f"  VERDICT: {'PASS' if agree else 'FAIL'}, "
+      f"model and data {'agree' if agree else 'do not agree'} on which product "
+      f"each oxygen level favours.")
 print()
 
 # 02b-2  size of the gap
@@ -68,8 +71,9 @@ print(f"  model:    separation  = {model_sep:.3f}x")
 ok = 1.80 <= obs_lower_bound <= 2.20
 print(f"  VERDICT: {'PASS' if ok else 'FAIL'}. the model puts the two optima "
       f"{model_sep:.2f}x apart,")
+gap_word = "under-predicts" if model_sep < obs_lower_bound else "does not under-predict"
 print(f"           the data put them at least {obs_lower_bound:.0f}x apart. the model "
-      f"under-predicts the gap.")
+      f"{gap_word} the gap.")
 print()
 
 print("WHAT THIS CHECK CANNOT DO")
@@ -82,5 +86,6 @@ print("  Heyman report end of batch concentrations in g/L. the model reports")
 print("    fluxes. only the direction and the ratio survive that gap.")
 print("  neither optimum sits inside their tested window, so 4x is a floor on")
 print("    the separation and not a measurement of it. the real figure could be")
-print("    much larger. it cannot be smaller.")
+print("    much larger. it only can't be smaller if flask supply maps onto the")
+print("    model's axis the way this comparison assumes, and BD has two points.")
 print("  glucose supply is not matched between the two.")

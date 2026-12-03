@@ -1,6 +1,7 @@
 # 03_sanity_checks.py
 # sanity checks for iYO844 (B. subtilis) before I use it for anything
-# check 1 = zero input, check 2 = glucose 5-8, check 3 = protons
+# checks 1 to 3 are range checks: zero input, glucose 5-8, protons.
+# 03-4 to 03-11 are point checks against published numbers.
 
 import warnings
 import cobra

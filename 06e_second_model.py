@@ -6,7 +6,7 @@
 #
 # models from the GEMcompare collection (Granados, MIT licence)
 #   https://github.com/felipeg210303/GEMcompare
-#   iBsu1147  Kocabas 2017, Biochem Eng J 127
+#   iBsu1147  Hao et al. 2013, Mol BioSyst 9:2034
 #   iBB1018   Blazquez 2023
 #
 # pre-reg, set before running: if the separation in either model lands inside
@@ -108,8 +108,8 @@ for g in (5.0, 10.0, 15.0):
         if v > best[0]: best = (v, o)
     flag = "  STILL ON THE FLOOR" if best[1] <= fine[0] + 1e-9 else ""
     print(f"  glc {g:4.1f}: best BD {best[0]:6.3f} at O2 {best[1]:.2f}{flag}")
-print("  butanediol keeps climbing as oxygen falls. there is no hump, so no")
-print("  optimal ratio exists to compare against iYO844's.")
+print("  at glucose 10 and 15 butanediol keeps climbing as oxygen falls, so")
+print("  there is no optimum to compare. only low glucose shows a real peak.")
 
 m2 = cobra.io.read_sbml_model("iBB1018.xml")
 print("\niBB1018, why no acetoin comes out")

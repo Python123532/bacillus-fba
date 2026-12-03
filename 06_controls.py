@@ -173,7 +173,7 @@ for nh4 in [2.5, 5.0, 10.0]:
 restore()
 
 # control B - is the low-carbon conflict just maintenance cost?
-# redoes the 05 step 6 logic at glucose 1-3 with ATPM lower bound 9, 4.5, 0.
+# redoes the 05 step 6 logic at glucose 1-3 with ATPM fixed at five levels.
 # i rewrote the 05 pieces here instead of importing them because 05 runs its
 # whole sweep on import and has no ATPM argument. the check at the bottom
 # compares against 05's numbers at ATPM = 9.

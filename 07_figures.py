@@ -81,6 +81,7 @@ def fig1_envelope():
     ax.set_xlabel(O2_UNIT)
     ax.set_ylabel(CAP_UNIT)
     ax.set_title("Fig 1. Capacity envelope at glucose 10, optima 2.00x apart")
+    ax.set_ylim(0, max(np.nanmax(b), np.nanmax(a)) * 1.15)   # room for labels
     ax.legend(frameon=False)
     save(fig, "fig1_envelope.png")
 
@@ -103,7 +104,7 @@ def fig2_ratio():
             color=AC_C, fontsize=9)
     ax.set_xlabel(GLC_UNIT)
     ax.set_ylabel("C:O* at the optimum (dimensionless)")
-    ax.set_title(f"Fig 2. C:O* is invariant   BD {rb.mean():.3f}, "
+    ax.set_title(f"Fig 2. C:O* stays near the prediction   BD {rb.mean():.3f}, "
                  f"acetoin {ra.mean():.3f}, separation {rb.mean()/ra.mean():.3f}x")
     ax.set_ylim(0, 3)
     ax.legend(frameon=False, loc="upper right")
@@ -117,8 +118,10 @@ def fig3_heatmap():
     gb, ob = optima(glc, o2, bd)
 
     fig, ax = new_fig(7.4, 4.8)
+    do, dg = o2[1] - o2[0], glc[1] - glc[0]   # half a step either side
     im = ax.imshow(grid, origin="lower", aspect="auto", cmap="viridis",
-                   extent=[o2[0], o2[-1], glc[0], glc[-1]])
+                   extent=[o2[0] - do / 2, o2[-1] + do / 2,
+                           glc[0] - dg / 2, glc[-1] + dg / 2])
     cb = fig.colorbar(im, ax=ax)
     cb.set_label("2,3-butanediol " + CAP_UNIT)
     ax.plot(ob, gb, "o-", color="white", lw=1.6, ms=4, label="optimum ridge")
@@ -228,8 +231,12 @@ def fig5_coupling():
     ax2.set_ylim(0, top)
     ax.tick_params(axis="y", labelcolor=BD_C)
     ax2.tick_params(axis="y", labelcolor="0.35")
-    ax.set_title("Fig 5. Best aeration for butanediol sits below the root minimum")
-    ax.legend(frameon=False, fontsize=8, loc="center left")
+    bd0 = np.array(d0["bd"], float)
+    lost = 100 * (1 - bd0[do0 >= thresh].max() / bd0.max())
+    ax.set_title(f"Fig 5. Roots need more aeration than butanediol's best,\n"
+                 f"costing {lost:.1f}% of butanediol at the default settings")
+    ax.legend(frameon=False, fontsize=8, loc="upper center",
+              bbox_to_anchor=(0.5, -0.16), ncol=1)
     save(fig, "fig5_coupling.png")
 
 
@@ -241,7 +248,8 @@ def fig6_heyman():
     otr_ac, ac = [4.0, 13.0, 16.0], [2.0, 12.0, 28.0]
 
     fig, ax = new_fig(7, 4.6)
-    ax.plot(otr_bd, bd, "--", color=BD_C, lw=2)
+    ax.plot(otr_bd, bd, "--", color=BD_C, lw=2,
+            label="butanediol, middle not reported")
     ax.plot(otr_bd, bd, "o", color=BD_C, ms=8, label="2,3-butanediol")
     ax.plot(otr_ac, ac, "-", color=AC_C, lw=2)
     ax.plot(otr_ac, ac, "o", color=AC_C, ms=8, label="acetoin")

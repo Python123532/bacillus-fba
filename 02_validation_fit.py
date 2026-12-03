@@ -63,6 +63,18 @@ print("       observed x0 %.2f, off the point prediction by %+.2f (%.0f%%)"
       % (x0, x0 - point_pred, 100*abs(x0-point_pred)/point_pred))
 print("       point prediction inside the 95% CI of x0:",
       "YES" if (x0-ci) <= point_pred <= (x0+ci) else "NO")
+# added 2026-12-02, after the result above was known, so POST HOC.
+# the CI above uses 1.96. with only 16 runs the usual small-sample choice is
+# a t value with n - 2 = 14 degrees of freedom. the verdict flips, so both
+# get printed.
+from scipy import stats
+t14 = stats.t.ppf(0.975, len(x) - 2)
+ci_t = t14 * np.sqrt(np.diag(cov))[0]
+print("       same check with a t interval (t = %.3f, 14 df): [%.2f, %.2f]"
+      % (t14, x0 - ci_t, x0 + ci_t))
+print("       point prediction inside the t interval:",
+      "YES" if (x0-ci_t) <= point_pred <= (x0+ci_t) else "NO")
+print("       POST HOC note: the verdict depends on which interval is used.")
 
 # 02-2 bootstrap x0
 # pre-reg: resample the 16 runs with replacement 2000 times, refit,
@@ -92,6 +104,8 @@ print("[02-2] Bootstrap on x0, 2000 resamples")
 print("       converged            %d of 2000" % len(boots))
 print("       bootstrap median     %.2f" % b_med)
 print("       bootstrap 95%% CI     [%.2f, %.2f]" % (b_lo, b_hi))
+print("       point prediction %.2f inside the bootstrap CI:" % point_pred,
+      "YES" if b_lo <= point_pred <= b_hi else "NO")
 print("       curve_fit 95%% CI     [%.2f, %.2f]" % (x0-ci, x0+ci))
 print("       bootstrap CI is %s than the curve_fit CI"
       % ("WIDER" if (b_hi-b_lo) > 2*ci else "narrower"))

@@ -163,7 +163,7 @@ Four glucose levels and three lists for growth, status and NH4. For each level, 
 
 Block 11
 
-Pass logic. Every level has to be optimal and every growth rate has to be between 0.4 and 0.7 per hour. The script doesn't say where that range comes from, so I need a source for it.
+Pass logic. Every level has to be optimal and every growth rate has to be between 0.4 and 0.7 per hour. Tannler 2008 measured 0.67 per hour in batch on glucose, which sits inside it. The 0.4 lower end is a judgement call, not from a source.
 
 Block 12
 
@@ -203,7 +203,7 @@ Block 19
 
 3d, the oxygen sweep. Glucose at 6, oxygen at 20, 10, 5, 2, 1 and 0. At each level it solves once with protons at their shipped bounds and once with protons closed. The idea is that if open protons gave free proton motive force, the open column would stay high as oxygen drops. It only passes if the two columns match within tol at every level and growth is 0 at oxygen 0. It prints the table, the largest gap between the columns, and the growth at oxygen 0. The `round(x, 3) + 0.0` in the print is there so a negative zero prints as 0.000 and not -0.000.
 
-Result: PASS. At oxygen 20, 10, 5, 2, 1 and 0 growth is 0.501, 0.345, 0.189, 0.089, 0.056 and 0.000 per hour, and the open and closed columns are identical at every level. The largest gap is 4.44e-15, and growth at oxygen 0 is 0.
+Result: PASS. At oxygen 20, 10, 5, 2, 1 and 0 growth is 0.501, 0.345, 0.189, 0.089, 0.056 and 0.000 per hour, and the open and closed columns are identical at every level. The largest gap is 1.64e-13, and growth at oxygen 0 is 0.
 
 What to be ready to defend
 
@@ -223,7 +223,7 @@ Setup
 
 Block 1
 
-The header comment. It gives the oxygen balance dC/dt = kLa(C* - C) - qO2*X - r_root, defines each symbol with units, lists the six steps, and gives a one-line source for each parameter. Keep in mind that unlike 01, the absolute amount of carbon matters here, and step 6 is the part that tests it. The longer LIMITATIONS block still needs to be added to this file.
+The header comment. It gives the oxygen balance dC/dt = kLa(C* - C) - qO2*X - r_root, defines each symbol with units, lists the six steps, and gives a one-line source for each parameter. Keep in mind that unlike 01, the absolute amount of carbon matters here, and step 6 is the part that tests it. The LIMITATIONS block sits at the very top of the file.
 
 Block 2
 
@@ -318,6 +318,8 @@ c_min rises fast as carbon falls: about 0 at glucose 5, 0.667 at glucose 3, 1.11
 
 The function finds c_min with a coarse scan and then bisects it down to about 1e-14. Uptake jumps from 0 to c_min, and the coarse value left the rule wrong within one step of the jump, which gave 231 warnings. It then checks the rule across the whole oxygen range and returns the worst error.
 
+One warning is still left in the output, in STEP 6 at glucose 3 and kLa 0.005629, right where uptake jumps up. Both numbers print as 0.6667, so the gap is more than one in a million but less than one in ten thousand. It is one point out of 44 at one glucose level and does not change the result.
+
 Block 19
 
 predict_used(ceiling, glucose). Applies the three-part rule from block 18. Four lines, no solving.
@@ -346,7 +348,7 @@ Block 25
 
 bd_retention(rows, threshold). The hypothesis test, and the function I most need to be able to justify. Instead of asking where the butanediol maximum sits, it asks how much of the butanediol available at any aeration rate can still be had while dissolved oxygen stays above what the roots need, and returns that as a fraction.
 
-The earlier version found the aeration rate that maximised butanediol and checked whether the roots were safe there. That was biased: when butanediol is flat over many aeration rates, the first maximum found is the lowest kLa, which is also the lowest dissolved oxygen, so it reported a conflict almost every time. Switching to the retention question dropped the conflict rate from 96% to 70%.
+The earlier version found the aeration rate that maximised butanediol and checked whether the roots were safe there. That was biased: when butanediol is flat over many aeration rates, the first maximum found is the lowest kLa, which is also the lowest dissolved oxygen, so it reported a conflict almost every time. Switching to the retention question dropped the conflict rate from 96% to about 70%. The final run, after the aeration grid was widened, gives 73%.
 
 It also guards the case where maximum butanediol is zero, which would otherwise divide by zero and report 100% lost when there was nothing to lose.
 
@@ -354,7 +356,7 @@ The 95% cutoff I use to call something a conflict is a choice, not a derived num
 
 Block 26
 
-peak_on_edge(rows). Returns True if the butanediol maximum lands on the first or last aeration rate, which would mean the grid might be too narrow. It runs in steps 3 to 6 and fires in five cells, all at q_max 4.56 with Ks_bacteria 0.03. Extending the grid to kLa 400 only moves butanediol from 9.310 to 9.312, so those are asymptotes, not truncations, and retention isn't overstated there.
+peak_on_edge(rows). Returns True if the butanediol maximum lands on the first or last aeration rate, which would mean the grid might be too narrow. It runs in steps 3 to 6. In STEP 4 it fires 4 times, all at q_max 4.56 with Ks_bacteria 0.03. STEP 5 flags q_max 20 with Ks 0.0001 at 1e5 CFU/mL, and STEP 6 flags q_max 4.56 at glucose 15 and 20. In those cases butanediol has flattened out at the top of the grid rather than peaking, so retention there sits at or near 100% either way.
 
 Block 27
 
@@ -414,7 +416,7 @@ Block 39
 
 The glucose loop: eight carbon bounds from 1 to 20 crossed with five q_max values. Each glucose level needs its own calibrate_rule call, since U and c_min both depend on carbon. It sets the module-level glucose_level before sweeping so the cache and the rule use the right value.
 
-This is the step that changed the conclusion. Butanediol capacity peaks at an oxygen uptake of roughly glucose/2.3, from the C:O invariant in 01. The roots need about 94 uM while Ks_bacteria is about 3 uM, so wherever the roots are comfortable the bacterial ceiling has already flattened out near q_max. That suggests the conflict comes down to whether q_max exceeds glucose/2.3, but the table doesn't follow that rule cleanly. At glucose 20, q_max 10.02 is above 20/2.3 = 8.7, and still 99% is kept. So it's only a rough guide and shouldn't go on the poster as a clean condition.
+This is the step that changed the conclusion. Butanediol capacity peaks at an oxygen uptake of roughly glucose/2.3, from the near-constant C:O* in 01. The roots need about 94 uM while Ks_bacteria is about 3 uM, so wherever the roots are comfortable the bacterial ceiling has already flattened out near q_max. That suggests the conflict comes down to whether q_max exceeds glucose/2.3, but the table doesn't follow that rule cleanly. At glucose 20, q_max 10.02 is above 20/2.3 = 8.7, and still 99% is kept. So it's only a rough guide and shouldn't go on the poster as a clean condition.
 
 What the table does show: below glucose 5 every q_max tested conflicts, including 4.56, which never conflicts at glucose 10. Above glucose 15 almost nothing conflicts. The earlier conclusion that the result depended on q_max and nothing else came from only ever sweeping glucose at 5 and above.
 
@@ -498,19 +500,19 @@ fba_at(ceiling, glucose, atpm_lb). The same four-LP response as 05 block 13, wit
 
 Block 11
 
-calibrate(glucose, atpm_lb) and predict(...). The same uptake rule as 05 blocks 18 and 19, recalibrated for each ATPM value. That matters because changing ATPM changes which ceilings the LP is feasible at, so c_min moves. At glucose 1 it's 1.556 at ATPM 9, 0.556 at 4.5 and 0 at ATPM 0, which is the maintenance cost showing up directly as an oxygen requirement.
+calibrate(glucose, atpm_lb) and predict(...). The same uptake rule as 05 blocks 18 and 19, recalibrated for each ATPM value. That matters because changing ATPM changes which ceilings the LP is feasible at, so c_min moves. At glucose 1 it's 2.086 at ATPM 11.28, 1.556 at 9, 1.209 at 7.44, 0.200 at 2.90 and 0 at 0, which is the maintenance cost showing up directly as an oxygen requirement.
 
 Block 12
 
 ceiling_at, root_draw, steady and retention. Compact versions of 05 blocks 12, 16, 22 and 25.
 
-I copied these instead of importing them because 05 runs its whole sweep at import time (about ten minutes) and has no ATPM argument anywhere. The cross-check in block 13 is what guards against the two copies drifting apart.
+I copied these instead of importing them because 05 runs its whole sweep at import time (about ten minutes) and has no ATPM argument anywhere. Block 13 prints 05's numbers next to its own so the two copies can be compared by eye. The script doesn't compare them itself, so the check is me reading both and seeing they match.
 
 Block 13
 
-The results loop and the cross-check: glucose 1, 2 and 3 crossed with ATPM lower bound 9, 4.5 and 0.
+The results loop and the cross-check: glucose 1, 2 and 3 crossed with ATPM fixed at 11.28, 9.0, 7.44, 2.90 and 0.
 
-Result: at ATPM 9 it gives 63.1%, 53.1% and 54.1% for glucose 1, 2 and 3, which reproduces 05 step 6 at q_max 10.02 exactly. That's how I know my copy matches 05. At ATPM 0 retention is 65.4%, 65.4% and 65.5%, so the conflict doesn't go away and the low-carbon result in 05 isn't just maintenance cost. One thing to know if asked: retention isn't ordered by ATPM at glucose 1 (63.1% at 9, 53.4% at 4.5, 65.4% at 0), and max BD also moves a lot there (0.594 at ATPM 9, 0.917 at 0).
+Result: at ATPM 9 it gives 63.1%, 53.1% and 54.1% for glucose 1, 2 and 3, which reproduces 05 step 6 at q_max 10.02 exactly. That's how I know my copy matches 05. At ATPM 0 retention is 65.4%, 65.4% and 65.5%, so the conflict doesn't go away and the low-carbon result in 05 isn't just maintenance cost. One thing to know if asked: retention isn't ordered by ATPM at glucose 1 (62.4% at 11.28, 63.1% at 9, 62.2% at 7.44, 54.4% at 2.90, 65.4% at 0), and max BD also moves a lot there (0.594 at ATPM 9, 0.917 at 0).
 
 Control E, second model
 
@@ -591,7 +593,7 @@ fig5_coupling. Reads coupling.json and sorts the X keys numerically, one line st
 
 Block 12
 
-The green shaded region is the range of kLa where dissolved oxygen is at or above the root minimum, drawn for the first key after sorting (the smallest X). I shaded the aeration range and not the dissolved oxygen band, because the band covered most of the panel and made everything look safe. Check that the smallest X is the one I mean to call the default. If the default is 2.2e-4 and the three values are 1e5, 1e6 and 1e7 CFU/mL, the smallest is not the default.
+The green shaded region is the range of kLa where dissolved oxygen is at or above the root minimum, drawn for the first key after sorting (the smallest X). I shaded the aeration range and not the dissolved oxygen band, because the band covered most of the panel and made everything look safe. The smallest X is 2.2e-4, which is the default, so the shading is for the default case.
 
 The x axis is log because the kLa grid is log-spaced. The right axis top is 15 percent above the largest dissolved oxygen value.
 
@@ -601,13 +603,17 @@ Block 13
 
 fig6_heyman. Added 2026-12-01. The Heyman 2019 numbers from 02b, typed in, butanediol and acetoin in g/L against how much oxygen the flask can supply. Butanediol only has the two end points in the paper, which says the drop between them is linear, so that stretch is drawn dashed to show it is not measured in the middle. The note on the plot says it is B. licheniformis, that the direction matches the model, and that the gap is at least 4x against the model's 1.99x.
 
+Other figure fixes, 2026-12-02
+
+Fig 1 got extra room at the top so the optimum labels don't touch the border. Fig 2's title used to call C:O* invariant. It isn't quite, butanediol wanders between about 2.0 and 2.4, so the title now says it stays near the prediction. Fig 3's heatmap cells were drawn half a step off from the ridge points, now each cell is centred on its grid point. Fig 5's legend sat on top of the lines, so it moved below the plot, and the title now says how much butanediol the roots actually cost at the default settings, 6.5%, worked out from coupling.json rather than typed in. Fig 6's legend now says the dashed butanediol line has no measured middle.
+
 Figure 4 title
 
 The title used to say the observed switch falls inside the window. That was the one part of 02 that passed, used as the headline while the stress tests failed, so it now says what the data actually shows, that acetoin fraction rises with oxygen uptake.
 
 # Validation upgrades added 2026-11-30
 
-Most of the checks below are pre-registered, meaning the predicted number and the pass rule were written before the run. Two are not: the growth floor band in 06-C and the mixed strategy reading of the 02-6 RQ gap were both written after the numbers were known, and are labelled POST HOC in the script output. Logbook.md says which is which for every check. Failures are printed alongside the passes.
+Most of the checks below are pre-registered, meaning the predicted number and the pass rule were written before the run. Some are not. The growth floor band in 06-C and the mixed strategy reading of the 02-6 RQ gap were both written after the numbers were known, and are labelled POST HOC in the script output. 02b, the Heyman check added later, is POST HOC too. Logbook.md says which is which for every check. Failures are printed alongside the passes.
 
 03_sanity_checks.py, point checks
 
@@ -647,7 +653,7 @@ Checks the stoichiometry directly. The hand prediction from the NADH balance is 
 
 Block 02-1
 
-Chance-coverage null, and the one to volunteer before a judge finds it. The window 4.25 to 8.50 covers 45% of the tested qO2 range on a linear axis and 22% on a log axis, so a crossover dropped at random lands inside it about 45% of the time. Landing inside is weak evidence by itself. The sharper test is a point prediction, the geometric midpoint of the two optima at 6.01. Observed x0 is 7.76, off by 29%, and 6.01 falls outside the 95% CI. That is a FAIL and it belongs on the poster.
+Chance-coverage null, and the one to volunteer before a judge finds it. The window 4.25 to 8.50 covers 45% of the tested qO2 range on a linear axis and 22% on a log axis, so a crossover dropped at random lands inside it about 45% of the time. Landing inside is weak evidence by itself. The sharper test is a point prediction, the geometric midpoint of the two optima at 6.01. Observed x0 is 7.76, off by 29%, and 6.01 falls outside the 95% CI. That is a FAIL and it belongs on the poster. Added 2026-12-02. The CI here uses 1.96, but with only 16 runs a t value with 14 degrees of freedom is the usual choice, and that interval runs 6.01 to 9.52, so 6.01 lands just inside. The script now prints both and says the verdict depends on the interval. The bootstrap CI in 02-2 also contains 6.01, and 02-2 now says so.
 
 Block 02-2
 
@@ -667,7 +673,7 @@ Which qO2 column gets used. Rebecchi report an onset and an end value. Onset giv
 
 Block 02-6
 
-RQ, a second observable from data already transcribed. The model predicts RQ of 1.10 to 1.21 under a growth objective and 4.4 to 10.4 under a butanediol objective. Rebecchi report 1.8 to 2.5 over the same qO2 band. The model never enters that band and RQ does not fall with qO2 as expected. FAIL. Different species and a rich medium against glucose minimal, so it was always a directional check, but it failed in both direction and magnitude.
+RQ, a second observable from data already transcribed. The model predicts RQ of 1.10 to 1.21 under a growth objective and 4.4 to 10.4 under a butanediol objective. Rebecchi report 1.8 to 2.5 over the same qO2 band. The model never enters that band. RQ does fall with qO2 in the growth column, but in the butanediol column it ticks back up. FAIL. Different species and a rich medium against glucose minimal, so it was always a directional check. It fails on size in both columns and on direction in the butanediol column.
 
 Block 02-7
 
@@ -677,7 +683,7 @@ What this dataset can and cannot test. Rebecchi Table 1 has no per-run glucose u
 
 Block 01b-1
 
-Flux variability under a growth objective. At maximum growth the minimum flux of both products is 0 while the maximum at a 50% growth floor is 9.34 for butanediol and 8.94 for acetoin. So the model can make them and is never required to. This is the capacity caveat with numbers behind it. A first version set the product as the objective at fraction_of_optimum 1.0, which pins minimum to maximum and tests nothing.
+Flux variability under a growth objective. At maximum growth the minimum flux of both products is 0 while the maximum at a 50% growth floor is 9.34 for butanediol and 8.94 for acetoin. So at full growth the products are impossible, and they only become possible once growth is given up. This is the capacity caveat with numbers behind it. A first version set the product as the objective at fraction_of_optimum 1.0, which pins minimum to maximum and tests nothing.
 
 Block 01b-2
 
@@ -697,7 +703,7 @@ Block 05b-2
 
 The Moes point check, the only external test available for the coupling, and it fails. Moes 1985 grew B. subtilis and saw the product flip at 80 to 90 ppb dissolved O2. Pre-registered pass rule, chosen before running, was within a factor of 3. The model switches at 458 ppb, a factor of 5.09 out. FAIL.
 
-The same numbers give H2 a literature anchor worth stating carefully. The bacterial switch sits near 0.09 mg/L and root thresholds are 2 to 4 mg/L, so in a reservoir aerated for roots the free-floating cells are far on the aerobic side and butanediol would need low-oxygen microsites such as root biofilms. That is an inference across two literatures, not a result.
+The same numbers give H2 a literature anchor worth stating carefully. Moes measured the bacterial switch near 0.09 mg/L, the model puts it at 0.46 mg/L, and root thresholds are 2 to 4 mg/L. Either way the switch is far below what roots need, so in a reservoir aerated for roots the free-floating cells are far on the aerobic side and butanediol would need low-oxygen microsites such as root biofilms. That is an inference across two literatures, not a result.
 
 06_controls.py, updated levels
 
@@ -745,7 +751,7 @@ sweep is the same loop as 01, unchanged on purpose. Same glucose grid, same oxyg
 
 Block 06e edge filter
 
-One real difference from 01. 01 only throws out a peak sitting at the top of the oxygen grid. This filters the bottom too. A peak stuck at the lowest oxygen means the real best point is below the grid, so the number is junk. 01 never needed this because every iYO844 peak sits well inside the grid, but iBsu1147 would have reported 7.65x without it, which is nonsense.
+One real difference from 01. 01 only throws out a peak sitting at the top of the oxygen grid. This filters the bottom too. A peak stuck at the lowest oxygen means the real best point is below the grid, so the number is junk. 01 never needed this because every iYO844 peak sits well inside the grid, but iBsu1147 would have reported a meaningless separation without it.
 
 Block 06e results
 
@@ -753,7 +759,7 @@ Pass rule set before running, separation inside 1.80 to 2.20. iBsu1147 gives 1.1
 
 Block 06e diagnosis
 
-Explains each failure. For iBsu1147 it pushes the oxygen grid down to 0.02 and the butanediol peak is still on the floor at glucose 10 and 15. Butanediol just keeps rising as oxygen drops, so there is no hump and no best ratio. For iBB1018 it prints the acetoin reactions. The pathway is there and acetoin gets made inside the cell, but the only reaction crossing the membrane runs inwards, so it can never get out. That is a gap in how the model was built, not biology.
+Explains each failure. For iBsu1147 it pushes the oxygen grid down to 0.02 and the butanediol peak is still on the floor at glucose 10 and 15. At those two levels butanediol just keeps rising as oxygen drops, so there is no best ratio. Only glucose 5 shows a real peak, at oxygen 0.42. For iBB1018 it prints the acetoin reactions. The pathway is there and acetoin gets made inside the cell, but the only reaction crossing the membrane runs inwards, so it can never get out. That is a gap in how the model was built, not biology.
 
 What 06e means overall
 

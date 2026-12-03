@@ -11,5 +11,8 @@ optlang==1.9.1
 scipy==1.18.0
 swiglpk==5.0.13
 
+# only for 08_molecule_models.py (poster pictures)
+rdkit==2026.09.3
+
 # json, math, random, time and warnings come with Python, nothing to pin.
 # install with:  pip install -r requirements.txt

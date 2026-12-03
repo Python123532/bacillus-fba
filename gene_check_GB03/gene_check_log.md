@@ -32,8 +32,8 @@ produced which result straight from the image.
 
 budA, alsS and alsR sit right next to each other, running 3409982 to 3413587, in the
 order decarboxylase, synthase, regulator. Same layout as the one described in B.
-subtilis. The butanediol dehydrogenase is 2.8 Mb away at 616881, so it is nowhere
-near the other three.
+subtilis. The butanediol dehydrogenase is at position 616881, far from the other
+three and not part of their block.
 
 ## Limits
 

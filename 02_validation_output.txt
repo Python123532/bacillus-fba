@@ -16,11 +16,15 @@ STATISTICS UPGRADES
        sharper test, point prediction = geometric midpoint sqrt(4.25 x 8.50) = 6.01
        observed x0 7.76, off the point prediction by +1.75 (29%)
        point prediction inside the 95% CI of x0: NO
+       same check with a t interval (t = 2.145, 14 df): [6.01, 9.52]
+       point prediction inside the t interval: YES
+       POST HOC note: the verdict depends on which interval is used.
 
 [02-2] Bootstrap on x0, 2000 resamples
        converged            1999 of 2000
        bootstrap median     7.71
        bootstrap 95% CI     [5.41, 14.19]
+       point prediction 6.01 inside the bootstrap CI: YES
        curve_fit 95% CI     [6.16, 9.37]
        bootstrap CI is WIDER than the curve_fit CI
        still inside the model window: YES

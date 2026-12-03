@@ -18,8 +18,8 @@ iBsu1147, pushing the oxygen grid down to 0.02 to look for the peak
   glc  5.0: best BD  4.900 at O2 0.42
   glc 10.0: best BD 10.010 at O2 0.02  STILL ON THE FLOOR
   glc 15.0: best BD 15.464 at O2 0.02  STILL ON THE FLOOR
-  butanediol keeps climbing as oxygen falls. there is no hump, so no
-  optimal ratio exists to compare against iYO844's.
+  at glucose 10 and 15 butanediol keeps climbing as oxygen falls, so
+  there is no optimum to compare. only low glucose shows a real peak.
 
 iBB1018, why no acetoin comes out
   ACLS           h_c + 2.0 pyr_c --> alac__S_c + co2_c   bounds (0.0, 1000.0)

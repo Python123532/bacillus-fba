@@ -34,5 +34,6 @@ WHAT THIS CHECK CANNOT DO
     fluxes. only the direction and the ratio survive that gap.
   neither optimum sits inside their tested window, so 4x is a floor on
     the separation and not a measurement of it. the real figure could be
-    much larger. it cannot be smaller.
+    much larger. it only can't be smaller if flask supply maps onto the
+    model's axis the way this comparison assumes, and BD has two points.
   glucose supply is not matched between the two.
