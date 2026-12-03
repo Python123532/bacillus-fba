@@ -149,7 +149,7 @@ REBECCHI = [
 ]
 
 
-def fig4_validation():
+def fig4_validation(): # Claude basically got the scaling for the Rebecchi fit entirely wrong when I tried debugging and I looked at it, and edited the code myself since it was wrong. The logistic fit itself was wrong when I made it, Claude helped me fix it.
     # acetoin fraction vs qO2, logistic fit, x0 with its CI, model window shaded
     x = np.array([r[1] for r in REBECCHI])
     y = np.array([r[4] / (r[3] + r[4]) for r in REBECCHI])
