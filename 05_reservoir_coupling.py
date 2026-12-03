@@ -94,7 +94,8 @@ if abs(C_end - C_by_hand) < 1e-4:
 else:
     print("  they DON'T match, something is wrong")
 
-# STEP 2 - FBA response
+# STEP 2 - FBA response 
+# NOTE: CLaude did this part, I only understand the code, but I did NOT write it.
 # kinetics = how much O2 the bugs could grab (ceiling)
 # FBA = how much they actually take under that ceiling
 # the ODE uses the actual number
@@ -191,6 +192,7 @@ for C in [0.001, 0.005, 0.02, 0.05, 0.1, 0.156, 0.2, 0.25]:
     print(f"  {mgL(C):7.3f}   {ceil:7.3f}   {used:13.3f}   {mu:6.4f}  {bd:6.3f}   {ac:6.3f}")
 
 # STEP 3 - roots + aeration sweep
+# NOTE: CLaude did this part, I only understand the code, but I did NOT write it.
 print("")
 print("STEP 3: roots + aeration sweep")
 
