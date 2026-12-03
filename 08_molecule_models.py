@@ -1,5 +1,6 @@
 # 08_molecule_models.py
-# ball-and-stick pictures of acetoin and 2,3-butanediol for the poster CLAUDE GENERATED THIS, I DID NOT WRITE IT MYSELF>
+# ball-and-stick pictures of acetoin and 2,3-butanediol for the poster
+# Claude generated this, I did not write this myself.
 # needs: pip install rdkit
 # writes acetoin.png and butanediol.png
 import numpy as np, matplotlib; matplotlib.use("Agg")
@@ -41,5 +42,5 @@ def render(smi,name,rot):
     lo=X[:,:2].min(0)-0.6; hi=X[:,:2].max(0)+0.6
     ax.set_xlim(lo[0],hi[0]); ax.set_ylim(lo[1],hi[1])
     fig.savefig(name,transparent=True,bbox_inches='tight',pad_inches=0.05)
-render('C[C@@H](O)C(C)=O','acetoin.png',(20,15))
-render('C[C@@H](O)[C@H](C)O','butanediol.png',(20,15))
+render('C[C@@H](O)C(C)=O','acetoin.png',(20,15))  # (R)-acetoin
+render('C[C@@H](O)[C@@H](C)O','butanediol.png',(20,15))  # (2R,3R), the isomer iYO844 makes
