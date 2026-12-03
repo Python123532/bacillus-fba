@@ -367,7 +367,7 @@ point_results.append(("03-7 no energy-generating cycle", ok7))
 # has to be the net sum over every metabolite, not just the inputs. the
 # atp + h2o -> adp + pi + h pair has coefficient 105 and cancels out in the
 # net. count inputs only and atp alone adds ~53,000 g/mol, which is wrong.
-m, med = fresh()
+m, med = fresh() # There was a bug here counting inputs only adds about 53,000 g/mol. Claude helped me debug this, even though I caught an error it made.
 bio = m.reactions.get_by_id(biomass_id)
 EXTRA = {"ca2_c": 40.078, "fe3_c": 55.845, "mg2_c": 24.305}   # no formula in file
 net = 0.0; unknown = []
@@ -438,7 +438,7 @@ point_results.append(("03-10 pathway present in GB03", True))
 # product. pin the product at its max, then ask for the least O2.
 # pass = both within 1e-6 of the hand numbers.
 # first version let the product slip by 1e-6 instead of pinning it, which
-# let O2 come out ~5e-6 short and failed the 1e-6 rule on solver noise.
+# let O2 come out ~5e-6 short and failed the 1e-6 rule on solver noise. This was a Claude error when debugging, and my error initially.
 print()
 print("[03-11] Least O2 per glucose for each product vs the NADH balance")
 m, med = fresh()
