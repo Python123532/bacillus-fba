@@ -1,6 +1,6 @@
 AI USAGE DISCLOSURE: SUMMARY (verbatim prompt log not available)
 
-Tool: Claude (Anthropic), models Opus 5 and Opus 5.5. No other generative AI was used. One chat conversation. The first (project work, October 20, 2026 to December 2, 2026) is not available.
+Tool: Claude (Anthropic), models Opus 5 and Opus 5.5. No other generative AI was used. Two chat conversations. (1) An exploratory chat before the project officially began (November 16 to 18, 2026), attached as a partial prompt log of three entries(see science fair paperwork). (2) The project chat (November 20 to December 2, 2026), which is not available because I accidentally deleted it while cleaning up old chats, before I had exported it. I kept screenshots of my code and results from it, attached as supporting evidence.
 
 ## a. Where AI was used, and where it was not
 
