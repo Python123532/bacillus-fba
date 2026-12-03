@@ -1,5 +1,5 @@
 # 08_molecule_models.py
-# ball-and-stick pictures of acetoin and 2,3-butanediol for the poster
+# ball-and-stick pictures of acetoin and 2,3-butanediol for the poster CLAUDE GENERATED THIS, I DID NOT WRITE IT MYSELF>
 # needs: pip install rdkit
 # writes acetoin.png and butanediol.png
 import numpy as np, matplotlib; matplotlib.use("Agg")
