@@ -15,6 +15,7 @@ python 01_sweep_fine.py        > 01_sweep_output.txt          # ~2 min, writes f
 python 02_validation_fit.py    > 02_validation_output.txt     # seconds
 python 02b_heyman_check.py     > 02b_heyman_output.txt        # seconds, needs fine.json
 python 03_sanity_checks.py     > 03_sanity_checks_output.txt  # ~1 min
+python 03b_falsifiers.py       > 03b_falsifiers_output.txt    # ~1 min, needs fine.json
 python 01b_robustness.py       > 01b_robustness_output.txt    # ~1 min
 python 05_reservoir_coupling.py > 05_reservoir_coupling_output.txt  # ~9 min, writes coupling.json
 python 05b_external_checks.py  > 05b_external_checks_output.txt     # ~1 min
@@ -35,6 +36,7 @@ different text encoding, and then git thinks the files are binary.
 | 01 | BD C:O* 2.298, acetoin 1.157, separation 1.986x |
 | 02 | x0 = 7.76, 95% CI 6.16-9.37, pseudo-R^2 0.618 |
 | 03 | 3 of 3 range checks pass, 8 of 8 point checks pass (really about 6, see Qualifications) |
+| 03b | falsifier 1 pass (ratio 0.35 to 1.00-1.03), falsifier 3 pass with maintenance off (0.00% spread), 47% spread at glucose 3 with maintenance on, falsifier 2 unscored |
 | 05 | 88 of 120 parameter sets conflict at 3 mg/L and glucose 10, meaning they keep under 95% of max butanediol with roots safe. Worst case still keeps 78.5%. At glucose 3 and below it drops to 53 to 79% |
 | 06 | baseline 1.950x, ATP objective 1.253x |
 
@@ -140,6 +142,15 @@ These are POST HOC. The rule is real, but it isn't a prediction.
   and 0.5 for butanediol, same as my hand NADH balance. That's where the 2x in 01
   comes from.
 - 03-8 passes at +4.3% against a +/-5% limit. It barely passes.
+- 03b scores hypothesis falsifiers 1 and 3. The falsifiers are from the Nov 20
+  plan, but the pass rules were written on Dec 3 after a first look, so they're
+  POST HOC. Falsifier 3 only passes with maintenance off, which is the condition
+  the plan names. With maintenance at 9 the spread is 47% at glucose 3 and low O2,
+  which the plan also expected ("except through fixed terms such as maintenance
+  ATP"). Falsifier 2 had no number in the plan, so it stays unscored. See L-19.
+- The 3 mg/L root threshold in 05 is on the strict side. Goto et al. (1996) found
+  no lettuce growth difference anywhere from 2.1 to 16.8 mg/L, so the reservoir
+  conflict numbers are likely an overestimate.
 - 01's edge rule only drops peaks that land at the top of the oxygen grid, never
   the bottom. Every iYO844 optimum sits well inside the grid, so nothing's wrong
   with the numbers here. But 06-E found the same rule would have reported nonsense

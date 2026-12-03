@@ -1,0 +1,42 @@
+03b-1  falsifier 1: acetoin/BD ratio rises toward parity
+  glucose   ratio at low O2   ratio at O2=20   rises?  ends within 5%?
+  (glucose 3: no solution at O2 0.5, growth is 0, so the first defined O2, 0.75, is used)
+      3        0.125             1.026       yes     yes
+      4        0.258             1.026       yes     yes
+      5        0.347             1.026       yes     yes
+      6        0.347             1.026       yes     yes
+      7        0.347             1.026       yes     yes
+      8        0.347             1.026       yes     yes
+      9        0.347             1.025       yes     yes
+     10        0.347             1.025       yes     yes
+     11        0.347             1.025       yes     yes
+     12        0.347             1.020       yes     yes
+     13        0.347             1.014       yes     yes
+     14        0.347             1.012       yes     yes
+     15        0.347             1.007       yes     yes
+     16        0.347             1.001       yes     yes
+     17        0.347             1.000       yes     yes
+     18        0.347             1.000       yes     yes
+     19        0.347             1.000       yes     yes
+     20        0.347             1.000       yes     yes
+  VERDICT: PASS (POST HOC rule)
+
+03b-3  falsifier 3: BD per glucose at fixed O2/glucose, maintenance off
+  O2/glc   BD per glucose at glucose 3, 5, 10, 15, 20        spread
+  0.25     0.9444  0.9444  0.9444  0.9444  0.9444     0.00%
+  0.50     1.0000  1.0000  1.0000  1.0000  1.0000     0.00%
+  0.75     1.0000  1.0000  1.0000  1.0000  1.0000     0.00%
+  1.00     1.0000  1.0000  1.0000  1.0000  1.0000     0.00%
+  VERDICT: PASS (POST HOC rule)
+  note: a linear model with no fixed costs scales exactly, so this is
+  close to guaranteed. treat it as a setup check, not strong evidence.
+
+03b-3b same test, maintenance back at 9 (not scored)
+  0.25     0.5000  0.9444  0.9444  0.9444  0.9444     47.06%
+  0.50     1.0000  1.0000  1.0000  1.0000  1.0000     0.00%
+  0.75     1.0000  1.0000  1.0000  1.0000  1.0000     0.00%
+  1.00     1.0000  1.0000  1.0000  1.0000  1.0000     0.00%
+  the fixed cost only bites at low glucose and low O2, where it eats
+  part of the glucose. that is why the hypothesis says maintenance negligible.
+
+03b-2  falsifier 2: UNSCORED. the plan gave no percentage for the parity point.
