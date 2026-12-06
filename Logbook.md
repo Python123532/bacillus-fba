@@ -515,6 +515,10 @@ side and the reservoir conflict is likely an overestimate.
 ---
 
 ### L-20 Figure output for printing
+
+Date 2026-12-04
+Label DESIGN CHOICE
+
 2026-12-04. Raised 07_figures.py DPI from 220 to 300 so the poster figures
 print above 300 dpi at their size on the board. Fixed the Fig 4 x-axis label
 from gCDW to gDW to match the units used everywhere else. Neither change
