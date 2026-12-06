@@ -1,3 +1,99 @@
+## Day by day
+
+A plain summary of what happened each day. Written 2026-12-05 from the commit
+history, the files, and my own recollection for the days with no commits. It is
+a reconstruction, not a diary kept at the time. Days marked "from memory" have
+no commit behind them. Times are local (America/New_York); GitHub shows commit
+stamps in UTC, so several appear a day later there. AI use is noted per day;
+the full account is in AI_Usage_Disclosure.md.
+
+**Nov 20.** Research Plan submitted: question, hypothesis, falsifiers.
+
+**Nov 21 to 22.** From memory. Set up the environment, Python 3.14.6 with
+COBRApy on GLPK, and chose the model. Worked out how the outside validation
+would be done and settled on the methodology before writing any of it. Claude
+advised on what to include and leave out, and I went several rounds with it on
+the wording of the claim; it pushed back on my first three versions for being
+too broad. I wrote and edited every version myself.
+
+**Nov 23, 18:46.** Project started in code. iYO844 downloaded into models2/,
+SHA-256 recorded, loaded in COBRApy. First fine sweep and the Rebecchi
+validation fit written. Committed 01_sweep_fine.py, 02_validation_fit.py,
+fine.json and the model. Commit message: "Day 1: model loaded, sweep and
+validation reproduce targets." Claude helped me find bugs in 01 and 02 that I
+then isolated and fixed. See L-04 and L-12.
+
+**Nov 24, 14:32.** Worked the NADH balance by hand: acetoin needs 1 mol O2 per
+mol glucose, butanediol 0.5, so butanediol's best C:O should be about 2x
+acetoin's. Mine, not AI; the stoichiometry and NADH balance were not something
+I used Claude for. Logged the day after the first sweep, so it is a
+stoichiometric expectation, not a prediction made before seeing data. Code
+notes updated.
+
+**Nov 25.** From memory. Claude proposed which papers mattered for the
+sanity-check benchmarks, mainly Sauer and Tannler. I read each one properly
+rather than skimming, checking the numbers against the tables and figures in
+the papers themselves. Also went back over the hand calculation until I could
+derive it without looking.
+
+**Nov 26, 23:27 to 23:46.** Script 03 written, as range checks only, then the
+code notes and the saved output. Claude flagged fragility in it, including
+solver tolerance differences and the medium being replaced wholesale. See L-02.
+
+**Nov 27 to 28.** From memory. Two long days on the reservoir model. I asked
+Claude to explain the ODE, kLa, Michaelis-Menten uptake and bisection, and to
+list alternatives, then chose the original methods myself because the
+alternatives were worse for this case. Also tracked down where every parameter
+would come from: root uptake and the oxygen floor from Chun and Takakura,
+bacterial uptake from Hu, the bacterial half-saturation range from Winstedt,
+saturation from the USGS tables.
+
+**Nov 29, 00:32.** Reservoir coupling written. 05_reservoir_coupling.py and
+coupling.json committed, and the oxygen level where the bacteria run at half
+speed was set. Claude generated Steps 2 and 3 and parts of Step 4 after my own
+attempts failed; I wrote Step 1 and Steps 5 and 6 and can explain all of it
+line by line. While reviewing the generated code I found it had used the wrong
+root oxygen values, and corrected them. See L-05.
+
+**Nov 30, 10:19 to 12:07.** The main rule-setting day, seven commits. Pass
+rules written and dated for 03's point checks, 02's switch point, 05b's Moes
+check, 01b's range, loop and price checks, 06-C's growth floor band and 02-6.
+The reservoir conflict criterion also changed on this day. 06_controls.py and
+07_figures.py first appear. Claude suggested statistical methods and
+alternatives; I chose the logistic fit, bootstrap and AIC myself. See L-01,
+L-03, L-06 through L-10, and L-14.
+
+**Dec 1, 23:38.** The largest commit of the project. Robustness checks (01b),
+the full validation and Heyman scripts with their outputs, the second model
+control (06-E) on iBsu1147 and iBB1018, the memote report, and the first
+version of this logbook. Claude had the biomass bounds wrong in 06; my own
+lower bound was wrong too, so I worked out the correct one and had it checked.
+See L-11, L-13, L-15, L-16, L-17.
+
+**Dec 2.** Check 03-11 added: minimum oxygen per glucose with growth and
+maintenance off comes out exactly 0.50 and 1.00, matching the Nov 24 hand
+calculation. Stale validation line fixed, citations added, Fig 4 retitled,
+Fig 6 added. Work continued late into the evening on 02, 02b, 03, 06 and 06e.
+See L-18.
+
+**Dec 3.** Poster graphics scripts committed: Claude wrote 08_molecule_models.py,
+09_equations.py, 10_poster_layout.py and the reservoir diagram SVG. Its first
+2,3-butanediol image was the wrong stereoisomer (meso); I questioned it because
+it looked wrong against what I had seen, and it was corrected to (2R,3R). Later
+that morning 03b was written, by Claude, to score the hypothesis falsifiers:
+falsifier 1 passes, falsifier 3 passes only with maintenance off, falsifier 2
+cannot be scored because the plan set no threshold. I ran it and checked its
+output against fine.json and the hypothesis. See L-19.
+
+**Dec 4.** Figure output raised to 300 dpi for printing and the Fig 4 axis
+corrected from gCDW to gDW. All six figures regenerated at 13:30. Poster
+finalised and exported to PDF at 48 x 36 inches. See L-20.
+
+**Dec 5, 21:18.** Poster printed. Local work merged with the earlier GitHub web
+uploads and pushed, so the committed script, data files and figures all match
+the printed board.
+
+
 # Logbook
 
 This is when each pass rule and modelling decision got locked in, so anyone reading
