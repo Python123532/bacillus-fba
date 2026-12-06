@@ -13,7 +13,7 @@ matplotlib.use("Agg")          # write to file, no window
 import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
 
-DPI = 220
+DPI = 300
 BG = "#fcfcfb"
 BD_C = "#2a78d6"
 AC_C = "#eb6834"
@@ -87,7 +87,7 @@ def fig1_envelope():
 
 
 def fig2_ratio():
-    # C:O* against glucose for both products, with the predicted 2.00 and 1.00
+    # C:O* against glucose for both products, with the stoichiometric 2.00 and 1.00
     glc, o2, bd, ac = load_fine()
     gb, ob = optima(glc, o2, bd)
     ga, oa = optima(glc, o2, ac)
@@ -98,14 +98,15 @@ def fig2_ratio():
     ax.axhline(1.00, color=AC_C, ls="--", lw=1, alpha=0.7)
     ax.plot(gb, rb, "o-", color=BD_C, lw=1.5, ms=5, label="2,3-butanediol")
     ax.plot(ga, ra, "s-", color=AC_C, lw=1.5, ms=5, label="acetoin")
-    ax.text(glc[-1], 2.00, " predicted 2.00", va="bottom", ha="right",
+    ax.text(glc[-1], 2.00, " stoichiometry 2.00", va="bottom", ha="right",
             color=BD_C, fontsize=9)
-    ax.text(glc[-1], 1.00, " predicted 1.00", va="bottom", ha="right",
+    ax.text(glc[-1], 1.00, " stoichiometry 1.00", va="bottom", ha="right",
             color=AC_C, fontsize=9)
     ax.set_xlabel(GLC_UNIT)
     ax.set_ylabel("C:O* at the optimum (dimensionless)")
-    ax.set_title(f"Fig 2. C:O* stays near the prediction   BD {rb.mean():.3f}, "
-                 f"acetoin {ra.mean():.3f}, separation {rb.mean()/ra.mean():.3f}x")
+    ax.set_title(f"Fig 2. C:O* stays near the stoichiometric value\n"
+                 f"BD {rb.mean():.3f}, acetoin {ra.mean():.3f}, "
+                 f"separation {rb.mean()/ra.mean():.3f}x")
     ax.set_ylim(0, 3)
     ax.legend(frameon=False, loc="upper right")
     save(fig, "fig2_ratio.png")
@@ -149,7 +150,7 @@ REBECCHI = [
 ]
 
 
-def fig4_validation():
+def fig4_validation(): # Claude basically got the scaling for the Rebecchi fit entirely wrong when I tried debugging and I looked at it, and edited the code myself since it was wrong. The logistic fit itself was wrong when I made it, Claude helped me fix it.
     # acetoin fraction vs qO2, logistic fit, x0 with its CI, model window shaded
     x = np.array([r[1] for r in REBECCHI])
     y = np.array([r[4] / (r[3] + r[4]) for r in REBECCHI])
@@ -174,7 +175,7 @@ def fig4_validation():
     ax.errorbar([x0], [0.5], xerr=[[ci], [ci]], fmt="D", color="#444444",
                 ms=6, capsize=5, zorder=6,
                 label=f"$x_0$ = {x0:.2f}  95% CI [{x0-ci:.2f}, {x0+ci:.2f}]")
-    ax.set_xlabel("qO$_2$ at onset (mmol gCDW$^{-1}$ h$^{-1}$)")
+    ax.set_xlabel("qO$_2$ at onset (mmol gDW$^{-1}$ h$^{-1}$)")
     ax.set_ylabel("acetoin fraction, AC / (AC + BD)  (dimensionless)")
     ax.set_title(f"Fig 4. Acetoin fraction rises with oxygen uptake\n"
                  f"Rebecchi 2018, pseudo-R$^2$ = {r2:.2f}")
@@ -202,7 +203,7 @@ def fig5_coupling():
         kla = np.array(d["kla"], float)
         cfu = float(k) / (2.2e-13 * 1000.0)
         ax.plot(kla, d["bd"], styles[n], color=BD_C, lw=2,
-                label=f"BD, X = {float(k):.1e} gDW/L ({cfu:.0e} CFU/mL)")
+                label=f"BD, X = {float(k):.1e} gDW/L ({cfu:.1e} CFU/mL)")
         ax2.plot(kla, np.array(d["DO"], float) * 32.0, styles[n],
                  color="0.45", lw=1.3)
 
