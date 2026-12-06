@@ -631,7 +631,7 @@ See L-18.
 09_equations.py, 10_poster_layout.py and the reservoir diagram SVG. Its first
 2,3-butanediol image was the wrong stereoisomer (meso); I questioned it because
 it looked wrong against what I had seen, and it was corrected to (2R,3R). Later
-that morning 03b was written, by Claude, to score the hypothesis falsifiers:
+that morning 03b was written, by me, with Claude's help to score the hypothesis falsifiers:
 falsifier 1 passes, falsifier 3 passes only with maintenance off, falsifier 2
 cannot be scored because the plan set no threshold. I ran it and checked its
 output against fine.json and the hypothesis. See L-19.
