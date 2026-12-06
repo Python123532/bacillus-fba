@@ -74,7 +74,7 @@ def sweep(driver, floor_frac, medium):
             top = s.objective_value if s.status == "optimal" else 0.0
 
             lo = driver.lower_bound
-            driver.lower_bound = floor_frac * top
+            driver.lower_bound = floor_frac * top # Claude made an error here with it, I later fixed it.
             model.objective = BD
             t = model.optimize()
             bd = t.objective_value if t.status == "optimal" else -1.0
@@ -210,7 +210,7 @@ def fba_at(ceiling, glucose, atpm_lb):
     growth = s.objective_value if s.status == "optimal" else 0.0
 
     lb = biomass.lower_bound
-    biomass.lower_bound = growth - 1e-9
+    biomass.lower_bound = growth - 1e-9 # Claude gave me the wrong bounds at first since I was confused, but after looking a little more into it I arrived at 1e-9 which it agreed with.
     model.objective = "EX_o2_e"              # uptake is negative, so max = least O2 used
     p = model.optimize()
     used = -p.objective_value if p.status == "optimal" else 0.0

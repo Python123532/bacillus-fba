@@ -2,6 +2,7 @@
 # writes poster_layout.html: the 48 x 36 in poster with every section as an empty box
 # open it in a browser to see the layout, or print to PDF at 48 x 36 in
 # no text, no figures, just the boxes in the right spots
+# Claude generated this, I did not write it myself.
 
 W, H = 4608, 3456          # px at 96 px per inch
 NAVY, BAR = "#13294B", "#1F4E79"

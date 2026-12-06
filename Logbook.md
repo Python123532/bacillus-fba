@@ -477,6 +477,53 @@ said it should.
 
 ---
 
+### L-19 Falsifiers 1 and 3 scored by 03b
+
+Date 2026-12-03
+Label POST HOC
+
+The three falsifiers were in the Research Plan on 11-20. What wasn't written down
+then was an exact pass rule for each, so I wrote them today, after a quick look at
+the numbers. That makes them post hoc.
+
+Falsifier 1, the acetoin to butanediol ratio should climb toward 1 as oxygen goes
+up. Rule, at every glucose level the ratio at the top oxygen is higher than at the
+lowest, and ends within 5% of 1. Uses fine.json from 01. At glucose 3 there's no
+solution at O2 0.5 (growth is 0 there), so the script uses the next step, 0.75,
+and says so. PASSED. About 0.35 at low oxygen to 1.00 to 1.03 at the top.
+
+Falsifier 3, capacity per glucose at a fixed carbon to oxygen ratio shouldn't
+change with scale when maintenance is negligible. Rule, spread under 10% across
+glucose 3, 5, 10, 15 and 20 at O2 per glucose of 0.25, 0.5, 0.75 and 1. Maintenance
+and growth set to 0, since that's the condition in the plan. PASSED, 0.00% spread.
+That's close to guaranteed in a linear model with no fixed costs, so it's more of
+a setup check than strong evidence.
+
+Same test with maintenance back at 9, not scored. Spread is 47% at O2 per glucose
+0.25, all from glucose 3 dropping to 0.5 per glucose while the rest sit at 0.944.
+At 0.5 and up it's 0%. The fixed cost only bites at low glucose and low oxygen.
+The plan already said capacity stays the same "except through fixed terms such as
+maintenance ATP", so this is what it expected.
+
+Falsifier 2 isn't scored. The plan said "a percentage" without a number, and
+picking one now would be post hoc in the worst way.
+
+Also logged today. Goto et al. (1996) found no lettuce growth difference from 2.1
+to 16.8 mg/L dissolved oxygen, so the 3 mg/L root threshold in 05 is on the strict
+side and the reservoir conflict is likely an overestimate.
+
+---
+
+### L-20 Figure output for printing
+2026-12-04. Raised 07_figures.py DPI from 220 to 300 so the poster figures
+print above 300 dpi at their size on the board. Fixed the Fig 4 x-axis label
+from gCDW to gDW to match the units used everywhere else. Neither change
+touches figure content, data or layout; matplotlib font sizes scale with
+figsize, not dpi. Regenerated all six figures from the existing fine.json
+and coupling.json.
+
+---
+
 ## Summary table
 
 | entry | subject | date | label |
@@ -499,3 +546,4 @@ said it should.
 | L-16 | Heyman second dataset | 2026-12-01 | POST HOC, direction passed, size failed |
 | L-17 | memote quality report | 2026-12-01 | DESIGN CHOICE, 85.6% |
 | L-18 | 03-11 O2 per glucose | 2026-12-02 | prediction dated in advance, passed |
+| L-19 | 03b falsifiers 1 and 3 | 2026-12-03 | POST HOC, both passed, 3 only with maintenance off |
