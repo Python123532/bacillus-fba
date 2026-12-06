@@ -514,6 +514,16 @@ side and the reservoir conflict is likely an overestimate.
 
 ---
 
+### L-20 Figure output for printing
+2026-12-04. Raised 07_figures.py DPI from 220 to 300 so the poster figures
+print above 300 dpi at their size on the board. Fixed the Fig 4 x-axis label
+from gCDW to gDW to match the units used everywhere else. Neither change
+touches figure content, data or layout; matplotlib font sizes scale with
+figsize, not dpi. Regenerated all six figures from the existing fine.json
+and coupling.json.
+
+---
+
 ## Summary table
 
 | entry | subject | date | label |
